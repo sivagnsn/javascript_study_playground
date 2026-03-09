@@ -1,0 +1,3071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Complete Guide — All Modules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; font-family: 'DM Sans', sans-serif; }
+
+:root {
+  --bg:       #0b0f1c;
+  --s1:       #111827;
+  --s2:       #1a2236;
+  --s3:       #1e2d45;
+  --border:   #1f2d45;
+  --accent:   #f0b429;
+  --blue:     #38bdf8;
+  --green:    #34d399;
+  --red:      #fb7185;
+  --purple:   #a78bfa;
+  --text:     #e2e8f0;
+  --muted:    #64748b;
+  --code-bg:  #0d1424;
+}
+
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); }
+
+/* TOPBAR */
+.topbar {
+  height: 52px; background: var(--s1); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 18px; gap: 14px; flex-shrink: 0; z-index: 100;
+}
+.logo { font-weight: 800; font-size: 17px; color: var(--accent); }
+.logo span { color: var(--text); }
+.topbar-tag {
+  background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3);
+  color: var(--blue); font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.prog-wrap { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.prog-bar { width: 110px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--blue)); transition: width .4s; }
+.prog-num { color: var(--accent); font-weight: 700; }
+
+/* LAYOUT */
+.main { display: flex; flex: 1; overflow: hidden; }
+
+/* SIDEBAR */
+.sidebar { width: 250px; background: var(--s1); border-right: 1px solid var(--border); overflow-y: auto; flex-shrink: 0; }
+.sidebar::-webkit-scrollbar { width: 3px; } .sidebar::-webkit-scrollbar-thumb { background: var(--border); }
+
+.mod-group { border-bottom: 1px solid var(--border); }
+.mod-header {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+  cursor: pointer; user-select: none; font-size: 12px; font-weight: 700;
+  color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px;
+  transition: color .18s; position: relative;
+}
+.mod-header:hover { color: var(--text); }
+.mod-header .mod-arrow { margin-left: auto; font-size: 10px; transition: transform .2s; }
+.mod-header.open .mod-arrow { transform: rotate(180deg); }
+.mod-header.open { color: var(--accent); }
+.mod-topics { display: none; }
+.mod-topics.open { display: block; }
+.nav-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 20px;
+  cursor: pointer; font-size: 12.5px; color: var(--muted); border-left: 2px solid transparent;
+  transition: all .15s; user-select: none;
+}
+.nav-item:hover { background: var(--s2); color: var(--text); }
+.nav-item.active { border-left-color: var(--accent); background: rgba(240,180,41,0.06); color: var(--accent); font-weight: 600; }
+.nav-item.done { color: var(--text); }
+.nav-item.done.active { color: var(--accent); }
+
+/* Status badge — right side of nav item */
+.nav-status {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px;
+  color: var(--muted);
+  transition: all .2s;
+}
+.nav-item.done .nav-status {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+  font-weight: 900;
+  box-shadow: 0 0 6px rgba(52,211,153,.35);
+}
+.nav-item.active:not(.done) .nav-status {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Strikethrough title text when done */
+.nav-item.done .nav-label {
+  text-decoration: line-through;
+  text-decoration-color: rgba(52,211,153,.45);
+  color: var(--muted);
+}
+.nav-item.done.active .nav-label {
+  text-decoration: none;
+  color: var(--accent);
+}
+
+/* CONTENT */
+.content-panel { flex: 1; overflow-y: auto; padding: 28px 32px; background: var(--bg); }
+.content-panel::-webkit-scrollbar { width: 4px; } .content-panel::-webkit-scrollbar-thumb { background: var(--border); }
+
+.topic-page { display: none; animation: fadeIn .25s ease; }
+.topic-page.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+/* Topic hero */
+.hero { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 24px; }
+.hero-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+.hero h1 { font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
+.hero p { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+.module-tag {
+  display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+}
+
+/* Sub-headings */
+h2.sh {
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--blue); margin: 22px 0 8px; display: flex; align-items: center; gap: 8px;
+}
+h2.sh::after { content:''; flex:1; height:1px; background: linear-gradient(90deg,var(--border),transparent); }
+
+/* Body text */
+.bt { font-size: 13.5px; line-height: 1.85; color: #94a3b8; margin-bottom: 12px; }
+.bt strong, .bt b { color: var(--text); font-weight: 600; }
+.bt code { font-family: 'DM Sans', monospace; background: var(--s2); color: var(--blue); padding: 1px 5px; border-radius: 3px; font-size: 12.5px; }
+
+/* Code block */
+.cb { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 10px 0; }
+.cb-head { background: var(--s1); border-bottom: 1px solid var(--border); padding: 7px 12px; display: flex; align-items: center; gap: 8px; }
+.dots { display: flex; gap: 4px; }
+.dots span { width: 9px; height: 9px; border-radius: 50%; }
+.dots span:nth-child(1){background:#ff5f57} .dots span:nth-child(2){background:#febc2e} .dots span:nth-child(3){background:#28c840}
+.cb-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+.try-btn {
+  margin-left: auto; background: rgba(240,180,41,0.1); border: 1px solid rgba(240,180,41,0.25);
+  color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 5px;
+  cursor: pointer; transition: all .15s; font-family: 'DM Sans', sans-serif;
+}
+.try-btn:hover { background: rgba(240,180,41,0.2); }
+pre {
+  padding: 14px 16px; font-family: 'DM Sans', monospace; font-size: 12px;
+  line-height: 1.75; overflow-x: auto; color: var(--text); white-space: pre;
+}
+pre::-webkit-scrollbar { height: 3px; } pre::-webkit-scrollbar-thumb { background: var(--border); }
+.kw{color:#818cf8} .str{color:#34d399} .num{color:#fb923c} .cmt{color:#475569;font-style:italic} .fn{color:#38bdf8} .op{color:#f0b429}
+
+/* Table */
+.tbl { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12.5px; }
+.tbl th { background: var(--s2); color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: .7px; padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 700; }
+.tbl td { padding: 8px 12px; border-bottom: 1px solid rgba(31,45,69,.5); color: #94a3b8; }
+.tbl tr:hover td { background: var(--s2); }
+.tbl td:first-child { font-family: 'DM Sans', monospace; color: var(--blue); font-size: 12px; }
+.badge { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.bg { background: rgba(52,211,153,.1); color: var(--green); }
+.br { background: rgba(251,113,133,.1); color: var(--red); }
+.bb { background: rgba(56,189,248,.1); color: var(--blue); }
+.by { background: rgba(240,180,41,.1); color: var(--accent); }
+
+/* Callout */
+.callout { border-radius: 8px; padding: 12px 14px; margin: 12px 0; border-left: 3px solid; font-size: 13px; line-height: 1.7; display: flex; gap: 10px; }
+.callout strong { font-weight: 700; }
+.tip { background: rgba(52,211,153,.05); border-color: var(--green); color: #86efac; }
+.warn { background: rgba(251,113,133,.05); border-color: var(--red); color: #fca5a5; }
+.info { background: rgba(56,189,248,.05); border-color: var(--blue); color: #7dd3fc; }
+.note { background: rgba(167,139,250,.05); border-color: var(--purple); color: #c4b5fd; }
+.c-icon { font-size: 15px; flex-shrink: 0; }
+
+/* Q&A */
+.qa { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+.qa-q { background: var(--s2); padding: 11px 14px; font-size: 13px; font-weight: 600; color: var(--accent); cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; transition: background .15s; }
+.qa-q:hover { background: rgba(56,189,248,.06); }
+.qa-arr { font-size: 11px; color: var(--muted); transition: transform .2s; }
+.qa.open .qa-arr { transform: rotate(180deg); }
+.qa-a { display: none; padding: 12px 14px; font-size: 13px; line-height: 1.8; color: #94a3b8; border-top: 1px solid var(--border); background: var(--s1); }
+.qa.open .qa-a { display: block; }
+.qa-a code { font-family: 'DM Sans', monospace; background: var(--s2); color: var(--blue); padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+
+/* Nav buttons */
+.nav-btns { display: flex; gap: 10px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+.btn-prev { background: var(--s2); color: var(--muted); border: 1px solid var(--border); padding: 9px 16px; border-radius: 7px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 12.5px; cursor: pointer; transition: all .15s; }
+.btn-prev:hover { color: var(--text); }
+.btn-done { background: rgba(52,211,153,.1); color: var(--green); border: 1px solid rgba(52,211,153,.25); padding: 9px 16px; border-radius: 7px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 12.5px; cursor: pointer; transition: all .15s; }
+.btn-done:hover { background: rgba(52,211,153,.2); }
+.btn-next { background: var(--accent); color: #000; border: none; padding: 9px 18px; border-radius: 7px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 12.5px; cursor: pointer; transition: all .15s; margin-left: auto; }
+.btn-next:hover { background: #f5c84a; }
+.btn-complete { background: var(--blue); color: #000; }
+.btn-complete:hover { background: #7dd3fc; }
+
+/* PLAYGROUND */
+.playground { width: 400px; flex-shrink: 0; border-left: 1px solid var(--border); display: flex; flex-direction: column; background: var(--s1); }
+.pg-head { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.pg-title { font-weight: 700; font-size: 13px; }
+.pg-sub { font-size: 11px; color: var(--muted); }
+.run-btn { margin-left: auto; background: var(--green); color: #000; border: none; border-radius: 6px; padding: 6px 13px; font-family: 'DM Sans', sans-serif; font-weight: 800; font-size: 12px; cursor: pointer; transition: all .15s; }
+.run-btn:hover { background: #6ee7b7; transform: scale(1.03); }
+.clr-btn { background: var(--s2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 12px; cursor: pointer; transition: all .15s; }
+.clr-btn:hover { color: var(--red); border-color: var(--red); }
+.snips { padding: 7px 10px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 5px; background: var(--s1); }
+.snip-lbl { font-size: 10px; color: var(--muted); align-self: center; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.snip { background: var(--s2); border: 1px solid var(--border); color: var(--blue); font-size: 10.5px; font-family: 'DM Sans', monospace; padding: 2px 8px; border-radius: 20px; cursor: pointer; transition: all .13s; white-space: nowrap; }
+.snip:hover { background: rgba(56,189,248,.1); border-color: var(--blue); }
+.editor-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.ed-wrap { flex: 1; position: relative; overflow: hidden; }
+textarea#editor {
+  width: 100%; height: 100%; background: var(--code-bg); border: none; outline: none;
+  resize: none; color: #e2e8f0; font-family: 'DM Sans', monospace; font-size: 12px;
+  line-height: 1.75; padding: 14px; caret-color: var(--accent); tab-size: 2;
+}
+textarea#editor::selection { background: rgba(240,180,41,.2); }
+.out-panel { height: 180px; border-top: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+.out-head { background: var(--s2); padding: 5px 12px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--border); }
+.out-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 5px var(--green); }
+.out-dot.err { background: var(--red); box-shadow: 0 0 5px var(--red); }
+#output { flex: 1; overflow-y: auto; padding: 8px 12px; font-family: 'DM Sans', monospace; font-size: 12px; line-height: 1.8; background: var(--code-bg); }
+#output::-webkit-scrollbar { width: 3px; } #output::-webkit-scrollbar-thumb { background: var(--border); }
+.ol { display: flex; gap: 7px; }
+.op { color: var(--muted); font-size: 10px; flex-shrink: 0; }
+.ol.log .ov{color:var(--text)} .ol.error .ov{color:var(--red)} .ol.warn .ov{color:var(--accent)} .ol.info .ov{color:var(--blue)} .ol.result .ov{color:var(--green)}
+.empty-out { color: var(--muted); font-size: 12px; font-style: italic; }
+.resize-h { width: 4px; background: transparent; cursor: col-resize; transition: background .2s; flex-shrink: 0; }
+.resize-h:hover,.resize-h.drag { background: var(--accent); }
+.rt { margin-left: auto; font-size: 10px; color: var(--muted); }
+
+/* Section divider for project */
+.proj-grid { display: grid; gap: 12px; margin: 10px 0; }
+.proj-step { background: var(--s2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; }
+.proj-num { background: var(--accent); color: #000; font-weight: 800; font-size: 12px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.proj-step p { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+.proj-step strong { color: var(--text); }
+
+/* Mod color tags */
+.m1{background:rgba(240,180,41,.12);color:var(--accent)}
+.m2{background:rgba(56,189,248,.12);color:var(--blue)}
+.m3{background:rgba(52,211,153,.12);color:var(--green)}
+.m4{background:rgba(167,139,250,.12);color:var(--purple)}
+.m5{background:rgba(251,113,133,.12);color:var(--red)}
+.m6{background:rgba(251,146,60,.12);color:#fb923c}
+.m7{background:rgba(34,211,238,.12);color:#22d3ee}
+.m8{background:rgba(163,230,53,.12);color:#a3e635}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">JS<span>Learn</span></div>
+  <div class="topbar-tag">Complete Guide</div>
+  <span style="font-size:13px;color:var(--muted)">All 8 Modules</span>
+  <div class="prog-wrap">
+    <span>Progress</span>
+    <div class="prog-bar"><div class="prog-fill" id="pfill"></div></div>
+    <span class="prog-num" id="pnum">0 / 35</span>
+    <button onclick="resetProgress()" title="Reset all progress" style="background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:3px 8px;font-size:11px;font-family:'DM Sans',sans-serif;cursor:pointer;margin-left:6px;transition:all .15s;" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">↺ Reset</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="content-panel" id="cp"></div>
+  <div class="resize-h" id="rh"></div>
+  <div class="playground" id="playground">
+    <div class="pg-head">
+      <div><div class="pg-title">⚡ JS Playground</div><div class="pg-sub">Live environment</div></div>
+      <button class="clr-btn" onclick="clrOut()">Clear</button>
+      <button class="run-btn" onclick="runCode()">▶ Run</button>
+    </div>
+    <div class="snips">
+      <span class="snip-lbl">Quick:</span>
+      <span class="snip" onclick="ins('console.log(typeof null);')">typeof null</span>
+      <span class="snip" onclick="ins('console.log(0.1 + 0.2);')">float bug</span>
+      <span class="snip" onclick="ins(`[false, 0, \'\', null, undefined, NaN].forEach(v => console.log(v, '->', Boolean(v)));`)">falsy</span>
+      <span class="snip" onclick="ins(`Promise.resolve(42).then(v => console.log('Promise:', v));`)">Promise</span>
+      <span class="snip" onclick="ins(`const arr = [3,1,4,1,5,9,2];\nconsole.log([...new Set(arr)].sort((a,b)=>a-b));`)">unique+sort</span>
+    </div>
+    <div class="editor-area">
+      <div class="ed-wrap"><textarea id="editor" spellcheck="false" placeholder="// Write JavaScript here
+// Press ▶ Run or Ctrl+Enter
+
+console.log('Hello JavaScript!');"></textarea></div>
+      <div class="out-panel">
+        <div class="out-head"><div class="out-dot" id="odot"></div><span>Output</span><span class="rt" id="rtime"></span></div>
+        <div id="output"><span class="empty-out">// Output appears here...</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+//  ALL MODULE DATA
+// ─────────────────────────────────────────────────────────────
+const MODULES = [
+{
+  id:'m1', title:'Module 1 — Foundations', color:'m1', icon:'📦',
+  topics:[
+    { id:'m1t1', title:'Variables & Data Types', icon:'📦', tag:'m1', tagLabel:'Module 1',
+      content:`
+<h2 class="sh">Variable Declarations</h2>
+<p class="bt">JavaScript has <strong>3 ways</strong> to declare variables. Always prefer <strong>const</strong> by default, use <strong>let</strong> when re-assignment is needed, and avoid <strong>var</strong> in modern code.</p>
+<table class="tbl"><tr><th>Keyword</th><th>Scope</th><th>Hoisted</th><th>Re-declare</th><th>Re-assign</th></tr>
+<tr><td>var</td><td>Function</td><td><span class="badge by">Yes (undefined)</span></td><td><span class="badge br">Yes ⚠️</span></td><td><span class="badge bg">Yes</span></td></tr>
+<tr><td>let</td><td>Block</td><td><span class="badge bb">Yes (TDZ)</span></td><td><span class="badge bg">No ✅</span></td><td><span class="badge bg">Yes</span></td></tr>
+<tr><td>const</td><td>Block</td><td><span class="badge bb">Yes (TDZ)</span></td><td><span class="badge bg">No ✅</span></td><td><span class="badge br">No</span></td></tr></table>`,
+      code:`// Variable declarations
+var  name  = 'Alice';   // function-scoped — avoid
+let  age   = 25;        // block-scoped, reassignable
+const PI   = 3.14159;   // block-scoped, can't reassign
+
+console.log(name, age, PI);
+
+// const with objects — reference fixed, properties mutable
+const user = { name: 'Bob' };
+user.name  = 'Alice';   // ✅ allowed — mutating property
+console.log(user);
+// user = {};            // ❌ TypeError: Assignment to constant
+
+// Data types
+let str  = 'Hello';          // String
+let num  = 42;               // Number
+let big  = 9007199254740991n;// BigInt
+let bool = true;             // Boolean
+let nul  = null;             // Null
+let und;                     // Undefined
+let sym  = Symbol('id');     // Symbol
+let obj  = { key: 'val' };  // Object
+
+// typeof
+console.log(typeof str);   // string
+console.log(typeof null);  // object ← famous bug!
+console.log(Array.isArray([1,2])); // true`,
+      qa:[
+        {q:'What is the difference between var, let, and const?', a:'<strong>var</strong> is function-scoped and hoisted as undefined. <strong>let</strong> and <strong>const</strong> are block-scoped with TDZ. <strong>const</strong> prevents re-assignment (but object properties can still change). Always prefer const → let → avoid var.'},
+        {q:'Why does typeof null return "object"?', a:'A bug from JavaScript\'s original 1995 implementation. Values had type tags, and null\'s null pointer (0x00) matched the object tag (0). It was never fixed to avoid breaking existing code. Always check with <code>x === null</code>.'},
+        {q:'What is the difference between primitive and reference types?', a:'Primitives (string, number, boolean, null, undefined, symbol, bigint) are stored by value — copies are independent. Objects/arrays are stored by reference — multiple variables can point to the same object in memory.'}
+      ],
+      project:`<p class="bt">Build a type checker utility that identifies any value's type more accurately than <code>typeof</code>.</p>`,
+      projectCode:`function getType(value) {
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return 'array';
+  if (value instanceof Date) return 'date';
+  if (value instanceof RegExp) return 'regexp';
+  if (typeof value === 'function') return 'function';
+  return typeof value;
+}
+
+console.log(getType(null));          // null
+console.log(getType([]));            // array
+console.log(getType({}));            // object
+console.log(getType(42));            // number
+console.log(getType('hello'));       // string
+console.log(getType(new Date()));    // date
+console.log(getType(/regex/));       // regexp
+console.log(getType(undefined));     // undefined`
+    },
+    { id:'m1t2', title:'Type Coercion', icon:'🔄', tag:'m1', tagLabel:'Module 1',
+      content:`
+<h2 class="sh">Implicit Coercion</h2>
+<p class="bt"><strong>Implicit coercion</strong> happens automatically. JavaScript converts types in operations, which causes many subtle bugs especially with <code>==</code>.</p>
+<div class="callout warn"><span class="c-icon">⚠️</span><div>The <code>+</code> operator prefers strings — <code>"5" + 3</code> gives <code>"53"</code>. All other math operators force numbers — <code>"5" - 3</code> gives <code>2</code>.</div></div>
+<h2 class="sh">Falsy Values — Only 6</h2>
+<table class="tbl"><tr><th>Value</th><th>Type</th><th>Boolean()</th></tr>
+<tr><td>false</td><td>Boolean</td><td><span class="badge br">false</span></td></tr>
+<tr><td>0 / -0</td><td>Number</td><td><span class="badge br">false</span></td></tr>
+<tr><td>""</td><td>String</td><td><span class="badge br">false</span></td></tr>
+<tr><td>null</td><td>Null</td><td><span class="badge br">false</span></td></tr>
+<tr><td>undefined</td><td>Undefined</td><td><span class="badge br">false</span></td></tr>
+<tr><td>NaN</td><td>Number</td><td><span class="badge br">false</span></td></tr></table>
+<div class="callout tip"><span class="c-icon">💡</span><div>Everything else is <strong>truthy</strong> — including <code>"0"</code>, <code>[]</code>, <code>{}</code>, <code>-1</code>, <code>Infinity</code>. This is a very common interview trap!</div></div>`,
+      code:`// Implicit coercion
+console.log('5' + 3);          // '53' (+ = concat)
+console.log('5' - 3);          // 2    (- forces math)
+console.log(true  + 1);        // 2
+console.log(false + 1);        // 1
+console.log(null  + 1);        // 1
+console.log(undefined + 1);    // NaN
+
+// == traps
+console.log(0  == false);      // true ← trap!
+console.log('' == false);      // true ← trap!
+console.log([] == false);      // true ← trap!
+console.log(null == undefined); // true
+console.log(null === undefined); // false ← use this!
+
+// Explicit conversion
+console.log(Number('42'));     // 42
+console.log(Number(''));       // 0
+console.log(Number('abc'));    // NaN
+console.log(Boolean('0'));     // true ← truthy!
+console.log(Boolean([]));      // true ← truthy!
+
+// Fix: 0.1 + 0.2 float bug
+console.log(0.1 + 0.2);                      // 0.30000000000000004
+console.log(Math.abs(0.1+0.2-0.3) < Number.EPSILON); // true ✅`,
+      qa:[
+        {q:'Why does 0.1 + 0.2 !== 0.3?', a:'JavaScript uses <strong>IEEE 754 floating-point</strong> arithmetic which cannot represent all decimal numbers exactly in binary. Fix: use <code>Number.EPSILON</code> comparison, <code>.toFixed()</code>, or a library like Decimal.js for financial calculations.'},
+        {q:'What is the difference between == and ===?', a:'<code>==</code> performs type coercion before comparing — <code>0 == false</code> is <code>true</code>. <code>===</code> checks both value AND type with no conversion — <code>0 === false</code> is <code>false</code>. Always use <code>===</code>.'},
+        {q:'What are the 6 falsy values?', a:'Exactly 6: <code>false</code>, <code>0</code> (and -0), <code>""</code> (empty string), <code>null</code>, <code>undefined</code>, <code>NaN</code>. EVERYTHING else is truthy — including <code>"0"</code>, <code>[]</code>, <code>{}</code>, <code>-1</code>.'}
+      ],
+      project:`<p class="bt">Build a safe comparison utility that avoids coercion bugs.</p>`,
+      projectCode:`function safeEquals(a, b) {
+  // Handle NaN (NaN !== NaN in JS)
+  if (typeof a === 'number' && typeof b === 'number') {
+    if (isNaN(a) && isNaN(b)) return true;
+  }
+  // Handle null/undefined
+  if (a === null || a === undefined) return a === b;
+  // Strict equality for everything else
+  return a === b;
+}
+
+console.log(safeEquals(NaN, NaN));       // true ✅
+console.log(safeEquals(null, undefined)); // false ✅
+console.log(safeEquals(0, false));        // false ✅
+console.log(safeEquals('5', 5));          // false ✅
+console.log(safeEquals(42, 42));          // true ✅`
+    },
+    { id:'m1t3', title:'Conditionals & Loops', icon:'🔁', tag:'m1', tagLabel:'Module 1',
+      content:`
+<h2 class="sh">Conditionals</h2>
+<p class="bt">JavaScript has <strong>if/else</strong>, <strong>switch</strong>, and the <strong>ternary operator</strong> for branching logic. Choose based on readability.</p>
+<h2 class="sh">Loop Types</h2>
+<table class="tbl"><tr><th>Loop</th><th>Best For</th><th>Notes</th></tr>
+<tr><td>for</td><td>Counter-based</td><td>Classic iteration</td></tr>
+<tr><td>while</td><td>Condition-based</td><td>Runs while true</td></tr>
+<tr><td>do...while</td><td>Run at least once</td><td>Checks after body</td></tr>
+<tr><td>for...of</td><td>Arrays, iterables</td><td>Values only</td></tr>
+<tr><td>for...in</td><td>Object keys</td><td>Avoid for arrays</td></tr></table>`,
+      code:`// if / else if / else
+let score = 75;
+if (score >= 90)      console.log('A');
+else if (score >= 80) console.log('B');
+else if (score >= 70) console.log('C');
+else                  console.log('F');
+
+// Ternary
+let grade = score >= 60 ? 'Pass' : 'Fail';
+console.log(grade);
+
+// switch
+let day = 'Monday';
+switch (day) {
+  case 'Monday': case 'Tuesday': console.log('Weekday'); break;
+  case 'Saturday': case 'Sunday': console.log('Weekend'); break;
+  default: console.log('Midweek');
+}
+
+// Loops
+for (let i = 0; i < 5; i++) process.stdout ? null : console.log(i);
+
+const fruits = ['apple', 'banana', 'cherry'];
+for (const fruit of fruits) console.log(fruit);
+
+const user = { name: 'Alice', age: 25 };
+for (const key in user) console.log(key + ': ' + user[key]);
+
+// break & continue
+for (let i = 0; i < 10; i++) {
+  if (i === 3) continue;
+  if (i === 7) break;
+  console.log(i);  // 0 1 2 4 5 6
+}`,
+      qa:[
+        {q:'What is the difference between for...of and for...in?', a:'<code>for...of</code> iterates over the <strong>values</strong> of any iterable (arrays, strings, Maps, Sets). <code>for...in</code> iterates over the enumerable <strong>property keys</strong> of an object. Never use <code>for...in</code> on arrays — it may include inherited properties.'},
+        {q:'When should you use switch over if/else?', a:'Use <code>switch</code> when comparing a single value against many specific cases — it\'s more readable and slightly faster than many <code>else if</code> chains. Use <code>if/else</code> for range comparisons or complex conditions.'},
+        {q:'What does break and continue do?', a:'<code>break</code> immediately exits the loop. <code>continue</code> skips the rest of the current iteration and moves to the next. Both also work in <code>switch</code> statements.'}
+      ],
+      project:`<p class="bt">Build a FizzBuzz with a configurable range and custom rules.</p>`,
+      projectCode:`function fizzBuzz(start = 1, end = 20, rules = {3:'Fizz', 5:'Buzz'}) {
+  const result = [];
+  for (let i = start; i <= end; i++) {
+    let word = '';
+    for (const [divisor, label] of Object.entries(rules)) {
+      if (i % divisor === 0) word += label;
+    }
+    result.push(word || i);
+  }
+  return result;
+}
+
+console.log(fizzBuzz(1, 20));
+// Custom rules
+console.log(fizzBuzz(1, 15, {3:'Foo', 7:'Bar'}));`
+    },
+    { id:'m1t4', title:'Functions', icon:'⚙️', tag:'m1', tagLabel:'Module 1',
+      content:`
+<h2 class="sh">Function Types</h2>
+<p class="bt">JavaScript functions are <strong>first-class citizens</strong> — they can be stored in variables, passed as arguments, and returned from other functions.</p>
+<table class="tbl"><tr><th>Type</th><th>Hoisted</th><th>own this</th><th>arguments obj</th></tr>
+<tr><td>Declaration</td><td><span class="badge bg">Yes</span></td><td><span class="badge bg">Yes</span></td><td><span class="badge bg">Yes</span></td></tr>
+<tr><td>Expression</td><td><span class="badge br">No</span></td><td><span class="badge bg">Yes</span></td><td><span class="badge bg">Yes</span></td></tr>
+<tr><td>Arrow</td><td><span class="badge br">No</span></td><td><span class="badge br">No (lexical)</span></td><td><span class="badge br">No</span></td></tr></table>
+<h2 class="sh">Key Concepts</h2>
+<div class="callout info"><span class="c-icon">💡</span><div><strong>Pure functions</strong> — same input always produces same output with no side effects. Prefer these for predictability and testability.</div></div>`,
+      code:`// Declaration — fully hoisted
+greet('Alice');  // works before definition!
+function greet(name) { return 'Hello, ' + name; }
+
+// Arrow — concise, no own 'this'
+const square = x => x * x;
+const add    = (a, b) => a + b;
+const getObj = () => ({ name: 'Alice' }); // wrap object in ()
+
+console.log(square(5));   // 25
+console.log(add(3, 4));   // 7
+
+// Default parameters
+function createUser(name, role = 'user', active = true) {
+  return { name, role, active };
+}
+console.log(createUser('Bob'));
+
+// Rest parameters
+function sum(...nums) {
+  return nums.reduce((acc, n) => acc + n, 0);
+}
+console.log(sum(1, 2, 3, 4, 5));  // 15
+
+// Higher-Order Function
+function multiply(factor) {
+  return (n) => n * factor;
+}
+const double = multiply(2);
+const triple = multiply(3);
+console.log(double(5));  // 10
+console.log(triple(5));  // 15`,
+      qa:[
+        {q:'What is the difference between arrow functions and regular functions?', a:'Arrow functions: (1) no own <code>this</code> — they inherit from enclosing scope, (2) no <code>arguments</code> object, (3) cannot be used as constructors, (4) no <code>prototype</code> property. Use regular functions when you need dynamic <code>this</code>, such as object methods.'},
+        {q:'What is a pure function?', a:'A function is pure when: (1) same inputs always return same output, (2) no side effects (no modifying external state, no I/O, no random). Pure functions are predictable, testable, and cacheable.'},
+        {q:'What is a higher-order function?', a:'A function that either takes another function as an argument or returns a function. Examples: <code>map</code>, <code>filter</code>, <code>reduce</code>. HOFs are the foundation of functional programming in JavaScript.'}
+      ],
+      project:`<p class="bt">Build a calculator with history using closures.</p>`,
+      projectCode:`function calculator(a, b, op) {
+  if (typeof a !== 'number' || typeof b !== 'number')
+    throw new TypeError('Both args must be numbers');
+  switch (op) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/': if (b === 0) throw new Error('Division by zero'); return a / b;
+    case '%': return a % b;
+    case '**': return a ** b;
+    default: throw new Error('Unknown operator: ' + op);
+  }
+}
+
+function createCalc(limit = 5) {
+  const history = [];  // private via closure
+  return {
+    calc(a, b, op) {
+      const result = calculator(a, b, op);
+      history.push({ expr: a + op + b, result });
+      if (history.length > limit) history.shift();
+      return result;
+    },
+    getHistory: () => [...history],
+    clear: () => { history.length = 0; }
+  };
+}
+
+const calc = createCalc();
+console.log(calc.calc(10, 3, '+'));   // 13
+console.log(calc.calc(2, 8, '**'));   // 256
+console.log(calc.getHistory());`
+    },
+    { id:'m1t5', title:'Scope & Hoisting', icon:'🔍', tag:'m1', tagLabel:'Module 1',
+      content:`
+<h2 class="sh">Scope Types</h2>
+<p class="bt">Scope determines where variables are accessible. JavaScript has <strong>global</strong>, <strong>function</strong>, and <strong>block</strong> scope.</p>
+<h2 class="sh">Hoisting Rules</h2>
+<table class="tbl"><tr><th>Declaration</th><th>Hoisted</th><th>Initialised</th><th>Access before</th></tr>
+<tr><td>var</td><td><span class="badge bg">Yes</span></td><td><span class="badge by">As undefined</span></td><td><span class="badge by">undefined</span></td></tr>
+<tr><td>function</td><td><span class="badge bg">Yes</span></td><td><span class="badge bg">Fully</span></td><td><span class="badge bg">Works</span></td></tr>
+<tr><td>let/const</td><td><span class="badge bg">Yes</span></td><td><span class="badge br">No (TDZ)</span></td><td><span class="badge br">ReferenceError</span></td></tr></table>
+<div class="callout tip"><span class="c-icon">💡</span><div><strong>Lexical scope</strong> means functions access variables from where they were <em>defined</em>, not where they are called. This is the foundation of closures.</div></div>`,
+      code:`// var leaks out of blocks
+{
+  let blockScoped = 'only here';
+  var notBlock    = 'leaks out!';
+}
+// console.log(blockScoped); // ❌ ReferenceError
+console.log(notBlock);       // ✅ 'leaks out!'
+
+// Hoisting: var
+console.log(a);  // undefined (not error)
+var a = 5;
+
+// Hoisting: function declaration
+hello();  // ✅ works!
+function hello() { console.log('hello'); }
+
+// TDZ: let
+try {
+  console.log(b);  // ❌ ReferenceError
+} catch(e) { console.log('TDZ:', e.message); }
+let b = 10;
+
+// Lexical scope → closures
+function outer() {
+  let msg = 'Hello from outer!';
+  return function inner() {
+    console.log(msg);  // lexical scope
+  };
+}
+const fn = outer();
+fn();  // 'Hello from outer!' — this is a CLOSURE!`,
+      qa:[
+        {q:'What is the Temporal Dead Zone?', a:'The TDZ is the period between entering a block scope and the <code>let</code>/<code>const</code> variable being initialized. Accessing it throws a <code>ReferenceError</code>. This prevents using variables before declaration, unlike <code>var</code>.'},
+        {q:'What is lexical scope?', a:'Lexical scope means a function\'s scope is determined by its position in the source code when written, not where it\'s called from. Inner functions have access to variables in all outer scopes where they were defined — this is what makes closures work.'},
+        {q:'What is the scope chain?', a:'When a variable is referenced, JS first looks in the current scope, then outer scope, then outer-outer, all the way to global. This chain of scopes is the scope chain. If not found anywhere, it throws a ReferenceError.'}
+      ],
+      project:`<p class="bt">Demonstrate scope and closure with a private counter module.</p>`,
+      projectCode:`// Module pattern using closure for private state
+function createCounter(initial = 0, step = 1) {
+  let count = initial;  // private
+  let history = [];     // private
+
+  return {
+    increment() { count += step; history.push(count); return count; },
+    decrement() { count -= step; history.push(count); return count; },
+    reset()     { count = initial; history = []; return count; },
+    value()     { return count; },
+    getHistory(){ return [...history]; }
+  };
+}
+
+const c = createCounter(0, 2);
+console.log(c.increment());  // 2
+console.log(c.increment());  // 4
+console.log(c.decrement());  // 2
+console.log(c.getHistory()); // [2, 4, 2]
+// c.count is undefined — private!`
+    },
+  ]
+},
+{
+  id:'m2', title:'Module 2 — Core Concepts', color:'m2', icon:'🧠',
+  topics:[
+    { id:'m2t1', title:'Closures', icon:'🔒', tag:'m2', tagLabel:'Module 2',
+      content:`
+<h2 class="sh">What is a Closure?</h2>
+<p class="bt">A closure is a function that <strong>remembers its lexical environment</strong> even after the outer function has returned. Closures are used everywhere in JavaScript.</p>
+<h2 class="sh">Common Use Cases</h2>
+<div class="proj-grid">
+<div class="proj-step"><div class="proj-num">1</div><p><strong>Data privacy</strong> — create private variables that can't be accessed directly from outside</p></div>
+<div class="proj-step"><div class="proj-num">2</div><p><strong>Factory functions</strong> — generate customised functions with preset values</p></div>
+<div class="proj-step"><div class="proj-num">3</div><p><strong>Memoisation</strong> — cache function results using closure state</p></div>
+<div class="proj-step"><div class="proj-num">4</div><p><strong>Event handlers</strong> — capture variables at the time of event binding</p></div>
+</div>`,
+      code:`// Basic closure
+function makeCounter() {
+  let count = 0;       // enclosed variable
+  return {
+    inc: () => ++count,
+    dec: () => --count,
+    val: () => count
+  };
+}
+const c = makeCounter();
+console.log(c.inc());  // 1
+console.log(c.inc());  // 2
+console.log(c.dec());  // 1
+
+// Classic closure loop bug
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log('var:', i), 0);  // 3 3 3 (bug!)
+}
+// Fix: use let (block scope) or IIFE
+for (let j = 0; j < 3; j++) {
+  setTimeout(() => console.log('let:', j), 0);  // 0 1 2 ✅
+}
+
+// Closure for data privacy
+function createUser(name, age) {
+  let _name = name; let _age = age;  // private
+  return {
+    getName: () => _name,
+    setName: (n) => { _name = n; },
+    getAge:  () => _age,
+    toString: () => _name + ' (' + _age + ')'
+  };
+}
+const u = createUser('Alice', 30);
+console.log(u.toString());  // Alice (30)
+u.setName('Bob');
+console.log(u.getName());   // Bob`,
+      qa:[
+        {q:'What is a closure?', a:'A closure is a function bundled with its lexical environment — it retains access to variables from its outer scope even after that outer scope has finished executing. Every function in JavaScript forms a closure.'},
+        {q:'What is the classic closure loop bug with var?', a:'When using <code>var</code> in a loop with async callbacks (setTimeout, event handlers), all callbacks share the same <code>var</code> variable which has the final value by the time they run. Fix: use <code>let</code> (block-scoped per iteration) or an IIFE to capture the current value.'},
+        {q:'How are closures used in practice?', a:'Closures enable: (1) private variables/data encapsulation, (2) factory/constructor functions, (3) memoisation/caching, (4) currying and partial application, (5) maintaining state in event handlers and callbacks.'}
+      ],
+      project:`<p class="bt">Build a memoize function using closures.</p>`,
+      projectCode:`function memoize(fn) {
+  const cache = new Map();
+  return function(...args) {
+    const key = JSON.stringify(args);
+    if (cache.has(key)) {
+      console.log('Cache hit:', key);
+      return cache.get(key);
+    }
+    const result = fn.apply(this, args);
+    cache.set(key, result);
+    return result;
+  };
+}
+
+// Test with expensive computation
+const fib = memoize(function(n) {
+  if (n <= 1) return n;
+  return fib(n - 1) + fib(n - 2);
+});
+
+console.log(fib(10));  // 55
+console.log(fib(10));  // Cache hit! 55
+console.log(fib(20));  // 6765`
+    },
+    { id:'m2t2', title:'this Keyword', icon:'🎯', tag:'m2', tagLabel:'Module 2',
+      content:`
+<h2 class="sh">What is "this"?</h2>
+<p class="bt"><code>this</code> refers to the <strong>context object</strong> — the object that is executing the current function. Its value depends entirely on <em>how</em> the function is called.</p>
+<table class="tbl"><tr><th>Call context</th><th>this value</th></tr>
+<tr><td>Global / standalone</td><td>window (browser) / global (Node) / undefined (strict)</td></tr>
+<tr><td>Object method</td><td>The object</td></tr>
+<tr><td>Arrow function</td><td>Lexical this (from enclosing scope)</td></tr>
+<tr><td>call / apply / bind</td><td>Explicitly set</td></tr>
+<tr><td>new Constructor()</td><td>The new instance</td></tr>
+<tr><td>Event handler</td><td>The DOM element</td></tr></table>`,
+      code:`// Method — this = calling object
+const obj = {
+  name: 'Alice',
+  greet() { console.log('Hello, ' + this.name); },
+  greetArrow: () => console.log('Arrow this:', this?.name)
+};
+obj.greet();        // Hello, Alice
+obj.greetArrow();   // Arrow this: undefined (no own this)
+
+// call, apply, bind
+function introduce(greeting, punct) {
+  console.log(greeting + ', ' + this.name + punct);
+}
+const user = { name: 'Bob' };
+introduce.call(user,  'Hello', '!');       // Hello, Bob!
+introduce.apply(user, ['Hi',   '.']);       // Hi, Bob.
+const bound = introduce.bind(user, 'Hey');
+bound('?');                                 // Hey, Bob?
+
+// new — this = fresh instance
+function Person(name) {
+  this.name = name;
+  this.greet = function() { console.log('I am ' + this.name); };
+}
+const p = new Person('Charlie');
+p.greet();  // I am Charlie
+
+// Lost this — common bug
+const greet = obj.greet;
+// greet();  // ❌ this.name is undefined
+const greetBound = obj.greet.bind(obj);
+greetBound();  // ✅ Hello, Alice`,
+      qa:[
+        {q:'How does "this" work in arrow functions?', a:'Arrow functions do NOT have their own <code>this</code>. They inherit <code>this</code> from the enclosing lexical scope at the time of definition. This makes them ideal for callbacks inside methods, but NOT suitable as object methods themselves.'},
+        {q:'What is the difference between call, apply, and bind?', a:'All three set <code>this</code> explicitly. <code>call(ctx, arg1, arg2)</code> invokes immediately with individual args. <code>apply(ctx, [args])</code> invokes immediately with args array. <code>bind(ctx, ...args)</code> returns a NEW function with <code>this</code> permanently bound.'},
+        {q:'What happens to "this" when a method is extracted from an object?', a:'It loses its context. <code>const fn = obj.method; fn();</code> — here <code>this</code> is global/undefined in strict mode. Fix: use <code>bind()</code>, an arrow wrapper, or class methods with field syntax (<code>method = () => {}</code>).'}
+      ],
+      project:`<p class="bt">Build an event emitter class demonstrating proper this binding.</p>`,
+      projectCode:`class EventEmitter {
+  constructor() {
+    this.events = {};
+  }
+  on(event, listener) {
+    if (!this.events[event]) this.events[event] = [];
+    this.events[event].push(listener);
+    return this; // for chaining
+  }
+  off(event, listener) {
+    if (this.events[event])
+      this.events[event] = this.events[event].filter(l => l !== listener);
+    return this;
+  }
+  emit(event, ...args) {
+    if (this.events[event])
+      this.events[event].forEach(l => l.apply(this, args));
+    return this;
+  }
+}
+
+const em = new EventEmitter();
+const handler = (data) => console.log('Event received:', data);
+em.on('message', handler);
+em.emit('message', { text: 'Hello!' });
+em.off('message', handler);
+em.emit('message', 'Should not appear');`
+    },
+    { id:'m2t3', title:'Prototypes & Inheritance', icon:'🔗', tag:'m2', tagLabel:'Module 2',
+      content:`
+<h2 class="sh">Prototype Chain</h2>
+<p class="bt">Every JavaScript object has a hidden <code>[[Prototype]]</code> property pointing to another object. When a property is not found on an object, JS looks up the chain until <code>null</code>.</p>
+<div class="callout info"><span class="c-icon">💡</span><div>All arrays inherit from <code>Array.prototype</code>, which inherits from <code>Object.prototype</code>, which has <code>null</code> as its prototype.</div></div>`,
+      code:`// Prototype chain inspection
+const arr = [1, 2, 3];
+console.log(arr.__proto__ === Array.prototype);     // true
+console.log(Array.prototype.__proto__ === Object.prototype); // true
+
+// Constructor function + prototype
+function Animal(name) {
+  this.name = name;
+}
+Animal.prototype.speak = function() {
+  console.log(this.name + ' makes a sound');
+};
+
+function Dog(name, breed) {
+  Animal.call(this, name);  // inherit properties
+  this.breed = breed;
+}
+Dog.prototype = Object.create(Animal.prototype);
+Dog.prototype.constructor = Dog;
+Dog.prototype.bark = function() {
+  console.log(this.name + ' barks!');
+};
+
+const d = new Dog('Rex', 'Lab');
+d.speak();  // Rex makes a sound  (from Animal.prototype)
+d.bark();   // Rex barks!         (from Dog.prototype)
+console.log(d instanceof Dog);    // true
+console.log(d instanceof Animal); // true
+
+// hasOwnProperty
+console.log(d.hasOwnProperty('name'));  // true
+console.log(d.hasOwnProperty('speak')); // false (inherited)`,
+      qa:[
+        {q:'What is prototypal inheritance?', a:'Objects inherit directly from other objects via the prototype chain. When you access a property, JS looks at the object, then its prototype, then the prototype\'s prototype, up to Object.prototype. This is unlike classical inheritance where classes inherit from classes.'},
+        {q:'What is the difference between __proto__ and prototype?', a:'<code>prototype</code> is a property of <em>functions</em> — it\'s the object that becomes the prototype of instances created with <code>new</code>. <code>__proto__</code> is a property of <em>instances</em> pointing to the constructor\'s <code>prototype</code>. Use <code>Object.getPrototypeOf()</code> instead of <code>__proto__</code>.'},
+        {q:'What does Object.create() do?', a:'<code>Object.create(proto)</code> creates a new object with <code>proto</code> as its prototype, without calling any constructor function. It\'s the cleanest way to set up prototypal inheritance: <code>Dog.prototype = Object.create(Animal.prototype)</code>.'}
+      ],
+      project:`<p class="bt">Build a prototype-based shape hierarchy.</p>`,
+      projectCode:`function Shape(color) {
+  this.color = color;
+}
+Shape.prototype.describe = function() {
+  return this.color + ' ' + this.constructor.name;
+};
+Shape.prototype.area = function() { return 0; };
+
+function Circle(color, radius) {
+  Shape.call(this, color);
+  this.radius = radius;
+}
+Circle.prototype = Object.create(Shape.prototype);
+Circle.prototype.constructor = Circle;
+Circle.prototype.area = function() {
+  return Math.PI * this.radius ** 2;
+};
+
+function Rectangle(color, w, h) {
+  Shape.call(this, color);
+  this.width = w; this.height = h;
+}
+Rectangle.prototype = Object.create(Shape.prototype);
+Rectangle.prototype.constructor = Rectangle;
+Rectangle.prototype.area = function() { return this.width * this.height; };
+
+const c = new Circle('red', 5);
+const r = new Rectangle('blue', 4, 6);
+console.log(c.describe(), '| area:', c.area().toFixed(2));
+console.log(r.describe(), '| area:', r.area());`
+    },
+    { id:'m2t4', title:'ES6 Classes', icon:'🏛️', tag:'m2', tagLabel:'Module 2',
+      content:`
+<h2 class="sh">Classes — Syntactic Sugar</h2>
+<p class="bt">ES6 classes are <strong>syntactic sugar</strong> over prototype-based inheritance. Under the hood, everything still uses prototypes — classes just provide a cleaner syntax.</p>
+<div class="callout warn"><span class="c-icon">⚠️</span><div>Classes are NOT hoisted like function declarations. You must define a class before using it. Class bodies always run in strict mode.</div></div>`,
+      code:`class Animal {
+  // Class field (modern)
+  #sound = 'Generic sound';  // private field
+
+  constructor(name, type) {
+    this.name = name;
+    this.type = type;
+  }
+
+  // Instance method
+  speak() { console.log(this.name + ': ' + this.#sound); }
+
+  // Static method — called on class, not instance
+  static create(name) { return new Animal(name, 'unknown'); }
+
+  // Getter / Setter
+  get info() { return this.name + ' (' + this.type + ')'; }
+  set info(val) { [this.name, this.type] = val.split(','); }
+}
+
+class Dog extends Animal {
+  constructor(name, breed) {
+    super(name, 'dog');  // must call super first
+    this.breed = breed;
+  }
+  speak() {
+    super.speak();  // call parent method
+    console.log(this.name + ' wags tail');
+  }
+}
+
+const d = new Dog('Rex', 'Lab');
+d.speak();
+console.log(d instanceof Dog);    // true
+console.log(d instanceof Animal); // true
+console.log(Animal.create('Cat').info);  // Cat (unknown)`,
+      qa:[
+        {q:'Are JavaScript classes real classes like in Java/C++?', a:'No. They are syntactic sugar over prototypes. Under the hood, <code>class Animal</code> creates a function, and methods are added to <code>Animal.prototype</code>. The class syntax is cleaner but the mechanism is prototypal inheritance.'},
+        {q:'What are private class fields (#)?', a:'Private class fields, prefixed with <code>#</code>, are truly private — inaccessible outside the class. Introduced in ES2022. Unlike closure-based privacy, these work with <code>instanceof</code> checks and are officially part of the class definition.'},
+        {q:'What must you always do before using "this" in a subclass constructor?', a:'Call <code>super()</code> first. Before <code>super()</code> is called, <code>this</code> is not initialized in derived classes, and accessing it throws a ReferenceError. <code>super()</code> runs the parent constructor and sets up <code>this</code>.'}
+      ],
+      project:`<p class="bt">Build a class hierarchy for a bank account system.</p>`,
+      projectCode:`class BankAccount {
+  #balance;
+  constructor(owner, initial = 0) {
+    this.owner = owner;
+    this.#balance = initial;
+    this.transactions = [];
+  }
+  deposit(amt) {
+    if (amt <= 0) throw new Error('Amount must be positive');
+    this.#balance += amt;
+    this.transactions.push({ type: 'deposit', amt, balance: this.#balance });
+    return this;
+  }
+  withdraw(amt) {
+    if (amt > this.#balance) throw new Error('Insufficient funds');
+    this.#balance -= amt;
+    this.transactions.push({ type: 'withdraw', amt, balance: this.#balance });
+    return this;
+  }
+  get balance() { return this.#balance; }
+  statement() { return this.transactions.map(t => t.type + ': ' + t.amt + ' → ' + t.balance).join('\n'); }
+}
+
+const acc = new BankAccount('Alice', 1000);
+acc.deposit(500).withdraw(200);
+console.log('Balance:', acc.balance);
+console.log(acc.statement());`
+    },
+    { id:'m2t5', title:'Error Handling', icon:'🚨', tag:'m2', tagLabel:'Module 2',
+      content:`
+<h2 class="sh">try / catch / finally</h2>
+<p class="bt">JavaScript uses <code>try/catch/finally</code> for synchronous errors and <code>.catch()</code> / <code>try/catch</code> in async functions for Promise rejections.</p>
+<h2 class="sh">Error Types</h2>
+<table class="tbl"><tr><th>Type</th><th>When</th></tr>
+<tr><td>Error</td><td>Generic base error</td></tr>
+<tr><td>TypeError</td><td>Wrong type or null property access</td></tr>
+<tr><td>ReferenceError</td><td>Variable not defined</td></tr>
+<tr><td>SyntaxError</td><td>Invalid JavaScript syntax</td></tr>
+<tr><td>RangeError</td><td>Value out of allowed range</td></tr></table>`,
+      code:`// try / catch / finally
+function divide(a, b) {
+  if (typeof a !== 'number') throw new TypeError('a must be a number');
+  if (b === 0) throw new RangeError('Cannot divide by zero');
+  return a / b;
+}
+
+try {
+  console.log(divide(10, 2));   // 5
+  console.log(divide(10, 0));   // throws
+} catch (err) {
+  console.log(err instanceof RangeError); // true
+  console.log(err.message);    // Cannot divide by zero
+} finally {
+  console.log('always runs');
+}
+
+// Custom error classes
+class ValidationError extends Error {
+  constructor(field, message) {
+    super(message);
+    this.name = 'ValidationError';
+    this.field = field;
+  }
+}
+
+function validateAge(age) {
+  if (typeof age !== 'number') throw new ValidationError('age', 'Must be a number');
+  if (age < 0 || age > 150) throw new ValidationError('age', 'Must be 0-150');
+  return true;
+}
+
+try {
+  validateAge(-5);
+} catch (err) {
+  if (err instanceof ValidationError) {
+    console.log('Field:', err.field, '| Error:', err.message);
+  }
+}`,
+      qa:[
+        {q:'What is the difference between throw and return in error handling?', a:'<code>return</code> exits a function with a value, normal control flow continues. <code>throw</code> propagates an error up the call stack, unwinding it until caught by a <code>try/catch</code>. Uncaught throws crash the program (or reject a Promise).'},
+        {q:'When does finally run?', a:'<code>finally</code> always runs — whether the try block succeeded, threw an error, or even had a <code>return</code>. It\'s used for cleanup: closing connections, releasing resources. Note: a <code>return</code> inside <code>finally</code> overrides the <code>try</code> block\'s return value.'},
+        {q:'How do you handle errors in async/await?', a:'Wrap <code>await</code> calls in <code>try/catch</code>. For multiple awaits that might fail, use one outer try/catch or individual ones. Alternatively, use a helper: <code>const [err, data] = await to(promise)</code> pattern.'}
+      ],
+      project:`<p class="bt">Build a robust input validator with custom errors.</p>`,
+      projectCode:`class ValidationError extends Error {
+  constructor(field, value, message) {
+    super(message);
+    this.name = 'ValidationError';
+    this.field = field; this.value = value;
+  }
+}
+
+const validators = {
+  required: (v, field) => {
+    if (v === null || v === undefined || v === '')
+      throw new ValidationError(field, v, field + ' is required');
+  },
+  minLength: (min) => (v, field) => {
+    if (typeof v !== 'string' || v.length < min)
+      throw new ValidationError(field, v, field + ' must be at least ' + min + ' chars');
+  },
+  email: (v, field) => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
+      throw new ValidationError(field, v, field + ' must be a valid email');
+  }
+};
+
+function validate(data, schema) {
+  const errors = [];
+  for (const [field, rules] of Object.entries(schema)) {
+    for (const rule of rules) {
+      try { rule(data[field], field); }
+      catch(e) { if (e instanceof ValidationError) errors.push(e.message); }
+    }
+  }
+  return errors;
+}
+
+const errors = validate(
+  { name: '', email: 'notanemail' },
+  { name: [validators.required, validators.minLength(3)], email: [validators.required, validators.email] }
+);
+errors.forEach(e => console.log('❌', e));`
+    },
+  ]
+},
+{
+  id:'m3', title:'Module 3 — Data Structures', color:'m3', icon:'📊',
+  topics:[
+    { id:'m3t1', title:'Arrays & Methods', icon:'📋', tag:'m3', tagLabel:'Module 3',
+      content:`
+<h2 class="sh">Essential Array Methods</h2>
+<table class="tbl"><tr><th>Method</th><th>Returns</th><th>Purpose</th></tr>
+<tr><td>map(fn)</td><td>New array</td><td>Transform each element</td></tr>
+<tr><td>filter(fn)</td><td>New array</td><td>Keep matching elements</td></tr>
+<tr><td>reduce(fn, init)</td><td>Single value</td><td>Accumulate to one value</td></tr>
+<tr><td>find(fn)</td><td>Element or undefined</td><td>First match</td></tr>
+<tr><td>some(fn)</td><td>Boolean</td><td>Any element matches</td></tr>
+<tr><td>every(fn)</td><td>Boolean</td><td>All elements match</td></tr>
+<tr><td>flat(depth)</td><td>New array</td><td>Flatten nested arrays</td></tr>
+<tr><td>flatMap(fn)</td><td>New array</td><td>map + flat(1)</td></tr>
+<tr><td>sort(fn)</td><td>Same array (mutates)</td><td>Sort elements</td></tr></table>`,
+      code:`const nums = [1, 2, 3, 4, 5, 6];
+
+// Core methods
+console.log(nums.map(x => x * 2));          // [2,4,6,8,10,12]
+console.log(nums.filter(x => x % 2 === 0)); // [2,4,6]
+console.log(nums.reduce((acc, x) => acc + x, 0)); // 21
+
+// Find / some / every
+console.log(nums.find(x => x > 4));    // 5
+console.log(nums.findIndex(x => x > 4)); // 4
+console.log(nums.some(x => x > 5));    // true
+console.log(nums.every(x => x > 0));   // true
+
+// Flatten
+const nested = [1, [2, 3], [4, [5, 6]]];
+console.log(nested.flat());    // [1,2,3,4,[5,6]]
+console.log(nested.flat(2));   // [1,2,3,4,5,6]
+
+// Sort — always provide comparator for numbers!
+const arr = [10, 2, 30, 5];
+console.log(arr.sort());          // [10, 2, 30, 5] wrong!
+console.log(arr.sort((a,b)=>a-b)); // [2,5,10,30] ✅
+
+// Method chaining
+const result = nums
+  .filter(x => x % 2 === 0)
+  .map(x => x ** 2)
+  .reduce((acc, x) => acc + x, 0);
+console.log(result); // 56`,
+      qa:[
+        {q:'What is the difference between map and forEach?', a:'<code>map</code> returns a new array of transformed values — use it when you need the result. <code>forEach</code> returns <code>undefined</code> — use it for side effects only (logging, DOM updates). Never use <code>forEach</code> when you need to collect results.'},
+        {q:'Why should you always provide a comparator to sort()?', a:'Without a comparator, <code>.sort()</code> converts elements to strings and sorts lexicographically. So <code>[10, 2, 30].sort()</code> gives <code>[10, 2, 30]</code> — alphabetical, not numeric. Always pass <code>(a, b) => a - b</code> for numbers.'},
+        {q:'What is the difference between find and filter?', a:'<code>find</code> returns the first matching element (or undefined). <code>filter</code> returns an array of ALL matching elements. Use <code>find</code> when you want a single item, <code>filter</code> when you want all matches.'}
+      ],
+      project:`<p class="bt">Build a data pipeline using array methods.</p>`,
+      projectCode:`const employees = [
+  { name: 'Alice', dept: 'Eng',  salary: 90000, active: true },
+  { name: 'Bob',   dept: 'Mkt',  salary: 75000, active: true },
+  { name: 'Carol', dept: 'Eng',  salary: 110000, active: false },
+  { name: 'Dave',  dept: 'Eng',  salary: 95000, active: true },
+  { name: 'Eve',   dept: 'Mkt',  salary: 80000, active: false },
+];
+
+// Get active Eng employees sorted by salary desc, show name+salary
+const result = employees
+  .filter(e => e.active && e.dept === 'Eng')
+  .sort((a, b) => b.salary - a.salary)
+  .map(({ name, salary }) => name + ': $' + salary.toLocaleString());
+
+console.log(result);
+
+// Department salary report
+const report = employees.reduce((acc, e) => {
+  if (!acc[e.dept]) acc[e.dept] = { total: 0, count: 0 };
+  acc[e.dept].total += e.salary;
+  acc[e.dept].count++;
+  return acc;
+}, {});
+
+for (const [dept, data] of Object.entries(report)) {
+  console.log(dept + ' avg: $' + Math.round(data.total / data.count).toLocaleString());
+}`
+    },
+    { id:'m3t2', title:'Objects & Methods', icon:'🗂️', tag:'m3', tagLabel:'Module 3',
+      content:`
+<h2 class="sh">Object Methods</h2>
+<table class="tbl"><tr><th>Method</th><th>Returns</th></tr>
+<tr><td>Object.keys(obj)</td><td>Array of keys</td></tr>
+<tr><td>Object.values(obj)</td><td>Array of values</td></tr>
+<tr><td>Object.entries(obj)</td><td>Array of [key, value] pairs</td></tr>
+<tr><td>Object.assign(target, src)</td><td>target (shallow merge)</td></tr>
+<tr><td>Object.freeze(obj)</td><td>Frozen object (immutable)</td></tr>
+<tr><td>Object.fromEntries(entries)</td><td>Object from entries</td></tr></table>`,
+      code:`const user = { name: 'Alice', age: 30, city: 'NYC' };
+
+console.log(Object.keys(user));    // ['name','age','city']
+console.log(Object.values(user));  // ['Alice',30,'NYC']
+console.log(Object.entries(user)); // [['name','Alice'],...]
+
+// Shallow copy and merge
+const defaults = { theme: 'dark', lang: 'en', notifications: true };
+const prefs    = { lang: 'fr', notifications: false };
+const config   = Object.assign({}, defaults, prefs);
+console.log(config); // theme:dark, lang:fr, notifications:false
+
+// Spread (same as assign but cleaner)
+const merged = { ...defaults, ...prefs };
+console.log(merged);
+
+// Object.freeze — immutable
+const config2 = Object.freeze({ API: 'https://api.example.com' });
+config2.API = 'changed';  // silently fails
+console.log(config2.API); // still original
+
+// Computed property names
+const field = 'name';
+const obj = { [field]: 'Alice', ['greet_' + field]: 'Hello Alice' };
+console.log(obj);
+
+// Optional chaining
+const data = { user: { address: null } };
+console.log(data?.user?.address?.city);  // undefined (no error)
+console.log(data?.user?.phone?.number);  // undefined (no error)`,
+      qa:[
+        {q:'What is the difference between Object.assign and spread?', a:'Both do shallow merges. <code>Object.assign(target, src)</code> mutates the target and copies enumerable own properties. Spread <code>{...src}</code> creates a new object. Spread is more readable but does the same thing. Neither does deep cloning.'},
+        {q:'How do you deep clone an object?', a:'Options: (1) <code>structuredClone(obj)</code> — modern, handles most types including Date/Map/Set. (2) <code>JSON.parse(JSON.stringify(obj))</code> — loses functions, Dates, undefined, NaN. (3) Lodash <code>_.cloneDeep(obj)</code>. Never use spread for deep cloning.'},
+        {q:'What is Object.freeze vs Object.seal?', a:'<code>freeze</code> makes an object completely immutable — no adding, deleting, or modifying properties. <code>seal</code> prevents adding/deleting properties but allows modifying existing ones. Both are shallow — nested objects are still mutable.'}
+      ],
+      project:`<p class="bt">Build a deep merge utility for objects.</p>`,
+      projectCode:`function deepMerge(target, ...sources) {
+  for (const source of sources) {
+    for (const key of Object.keys(source)) {
+      const tVal = target[key], sVal = source[key];
+      if (
+        sVal && typeof sVal === 'object' && !Array.isArray(sVal) &&
+        tVal && typeof tVal === 'object' && !Array.isArray(tVal)
+      ) {
+        deepMerge(tVal, sVal);
+      } else {
+        target[key] = sVal;
+      }
+    }
+  }
+  return target;
+}
+
+const a = { x: 1, nested: { y: 2, z: 3 } };
+const b = { nested: { y: 99 }, extra: 'new' };
+const result = deepMerge({}, a, b);
+console.log(result);
+// { x:1, nested:{ y:99, z:3 }, extra:'new' }`
+    },
+    { id:'m3t3', title:'Map, Set, WeakMap, WeakSet', icon:'🗃️', tag:'m3', tagLabel:'Module 3',
+      content:`
+<h2 class="sh">When to use Map over Object?</h2>
+<table class="tbl"><tr><th>Feature</th><th>Object</th><th>Map</th></tr>
+<tr><td>Key types</td><td>String / Symbol</td><td>Any type</td></tr>
+<tr><td>Order</td><td>Insertion (mostly)</td><td>Always insertion order</td></tr>
+<tr><td>Size</td><td>Manual (.keys().length)</td><td>.size property</td></tr>
+<tr><td>Performance</td><td>Good</td><td>Better for frequent add/remove</td></tr></table>
+<div class="callout note"><span class="c-icon">🔮</span><div><strong>WeakMap/WeakSet</strong> hold weak references — if the key object is garbage collected, the entry is automatically removed. Perfect for caching and private data without memory leaks.</div></div>`,
+      code:`// Map
+const map = new Map();
+const keyObj = { id: 1 };
+map.set(keyObj, 'Object as key!');  // any type as key!
+map.set('name', 'Alice');
+map.set(42, 'number key');
+console.log(map.get('name'));  // Alice
+console.log(map.size);         // 3
+
+// Iteration
+for (const [key, val] of map) console.log(key, '->', val);
+
+// Set — unique values only
+const set = new Set([1, 2, 2, 3, 3, 4]);
+console.log(set.size);          // 4
+console.log([...set]);          // [1,2,3,4]
+set.add(5); set.delete(1);
+console.log(set.has(2));        // true
+
+// Remove duplicates from array
+const arr = [1, 2, 2, 3, 3, 4];
+const unique = [...new Set(arr)];
+console.log(unique);  // [1,2,3,4]
+
+// Set operations
+const a = new Set([1, 2, 3, 4]);
+const b = new Set([3, 4, 5, 6]);
+const union        = new Set([...a, ...b]);
+const intersection = new Set([...a].filter(x => b.has(x)));
+const difference   = new Set([...a].filter(x => !b.has(x)));
+console.log([...union]);        // [1,2,3,4,5,6]
+console.log([...intersection]); // [3,4]
+console.log([...difference]);   // [1,2]`,
+      qa:[
+        {q:'When should you use Map instead of Object?', a:'Use <code>Map</code> when: (1) keys are not strings/symbols, (2) you need guaranteed insertion order, (3) you frequently add/delete entries (Map is optimized for this), (4) you need the size easily. Use plain objects for simple string-key records (JSON-compatible, cleaner syntax).'},
+        {q:'What makes WeakMap different from Map?', a:'WeakMap keys must be objects (not primitives). The reference is "weak" — if the key object has no other references, it can be garbage collected, and the WeakMap entry is automatically removed. WeakMaps are not iterable and have no <code>size</code> property.'},
+        {q:'What are common use cases for Set?', a:'(1) Remove duplicates from arrays: <code>[...new Set(arr)]</code>, (2) Fast membership testing: <code>set.has(x)</code> is O(1) vs array\'s O(n), (3) Set math operations (union, intersection, difference), (4) Tracking visited items.'}
+      ],
+      project:`<p class="bt">Build a cache with LRU eviction using Map.</p>`,
+      projectCode:`class LRUCache {
+  constructor(capacity) {
+    this.capacity = capacity;
+    this.cache = new Map(); // Map preserves insertion order
+  }
+  get(key) {
+    if (!this.cache.has(key)) return -1;
+    // Move to end (most recently used)
+    const val = this.cache.get(key);
+    this.cache.delete(key);
+    this.cache.set(key, val);
+    return val;
+  }
+  put(key, value) {
+    if (this.cache.has(key)) this.cache.delete(key);
+    else if (this.cache.size >= this.capacity) {
+      // Delete least recently used (first in Map)
+      this.cache.delete(this.cache.keys().next().value);
+    }
+    this.cache.set(key, value);
+  }
+}
+
+const cache = new LRUCache(3);
+cache.put('a', 1); cache.put('b', 2); cache.put('c', 3);
+console.log(cache.get('a'));   // 1 — now most recent
+cache.put('d', 4);             // evicts 'b' (LRU)
+console.log(cache.get('b'));   // -1 (evicted)
+console.log(cache.get('c'));   // 3`
+    },
+    { id:'m3t4', title:'Destructuring, Spread & Rest', icon:'✂️', tag:'m3', tagLabel:'Module 3',
+      content:`<h2 class="sh">Destructuring</h2><p class="bt">Destructuring provides a clean syntax to unpack values from arrays or properties from objects into distinct variables. It's widely used in modern JavaScript code.</p>`,
+      code:`// Array destructuring
+const [a, b, ...rest] = [1, 2, 3, 4, 5];
+console.log(a, b, rest);  // 1 2 [3,4,5]
+
+// Swap variables
+let x = 1, y = 2;
+[x, y] = [y, x];
+console.log(x, y);  // 2 1
+
+// Skip elements
+const [,, third] = [10, 20, 30];
+console.log(third);  // 30
+
+// Object destructuring
+const user = { name: 'Alice', age: 30, address: { city: 'NYC', zip: '10001' } };
+const { name, age, address: { city } } = user;
+console.log(name, age, city);  // Alice 30 NYC
+
+// Rename + defaults
+const { name: userName, role = 'user', active = true } = user;
+console.log(userName, role, active);  // Alice user true
+
+// Function parameter destructuring
+function displayUser({ name, age, role = 'user' }) {
+  console.log(name + ' | ' + age + ' | ' + role);
+}
+displayUser(user);
+
+// Spread — expand iterables
+const arr1 = [1, 2, 3];
+const arr2 = [4, 5, 6];
+console.log([...arr1, ...arr2]);          // [1,2,3,4,5,6]
+console.log(Math.max(...arr1));           // 3
+
+const obj1 = { a: 1, b: 2 };
+const obj2 = { b: 99, c: 3 };
+console.log({ ...obj1, ...obj2 });        // {a:1, b:99, c:3}
+
+// Rest — collect remaining
+const { a: first, ...others } = { a: 1, b: 2, c: 3 };
+console.log(first, others);  // 1 {b:2, c:3}`,
+      qa:[
+        {q:'What is destructuring?', a:'Destructuring is a syntax for extracting values from arrays or objects into variables. It\'s shorthand for manually accessing properties. It supports defaults, renaming, nesting, and rest patterns.'},
+        {q:'What is the difference between spread and rest?', a:'Same syntax (<code>...</code>) but different purpose. <strong>Spread</strong> expands an iterable into individual elements (in function calls or array/object literals). <strong>Rest</strong> collects multiple elements into an array (in function parameters or destructuring patterns).'},
+        {q:'Can you destructure nested objects?', a:'Yes. <code>const { address: { city } } = user</code> extracts the nested <code>city</code> value. Note: <code>address</code> itself is NOT created as a variable, only <code>city</code> is. Combine with defaults for safety: <code>const { address: { city = \'Unknown\' } = {} } = user</code>.'}
+      ],
+      project:`<p class="bt">Parse and transform API response data using destructuring.</p>`,
+      projectCode:`const apiResponse = {
+  status: 200,
+  data: {
+    users: [
+      { id: 1, name: 'Alice', email: 'alice@ex.com', meta: { role: 'admin', active: true } },
+      { id: 2, name: 'Bob',   email: 'bob@ex.com',   meta: { role: 'user',  active: false } },
+    ],
+    total: 2,
+    page: 1
+  }
+};
+
+// Destructure and transform
+const { status, data: { users, total, page } } = apiResponse;
+
+const activeAdmins = users
+  .filter(({ meta: { role, active } }) => role === 'admin' && active)
+  .map(({ id, name, email }) => ({ id, name, email }));
+
+console.log('Status:', status, '| Total:', total, '| Page:', page);
+console.log('Active admins:', activeAdmins);`
+    },
+  ]
+},
+{
+  id:'m4', title:'Module 4 — Async JavaScript', color:'m4', icon:'⚡',
+  topics:[
+    { id:'m4t1', title:'Callbacks & Promises', icon:'📞', tag:'m4', tagLabel:'Module 4',
+      content:`<h2 class="sh">From Callbacks to Promises</h2><p class="bt">JavaScript started with callbacks, which led to "callback hell". Promises were introduced in ES6 to solve this with a chainable, readable API.</p>
+<div class="callout warn"><span class="c-icon">⚠️</span><div><strong>Callback Hell</strong> — deeply nested callbacks make code hard to read, debug, and maintain. Promises and async/await solve this.</div></div>`,
+      code:`// Callback pattern
+function fetchData(id, callback) {
+  setTimeout(() => {
+    if (id < 0) callback(new Error('Invalid ID'), null);
+    else callback(null, { id, name: 'User ' + id });
+  }, 100);
+}
+
+fetchData(1, (err, data) => {
+  if (err) { console.error(err); return; }
+  console.log(data);
+});
+
+// Promise
+function fetchUser(id) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (id < 0) reject(new Error('Invalid ID'));
+      else resolve({ id, name: 'User ' + id });
+    }, 100);
+  });
+}
+
+fetchUser(1)
+  .then(user => { console.log(user); return fetchUser(2); })
+  .then(user => console.log(user))
+  .catch(err => console.error(err))
+  .finally(() => console.log('Done'));
+
+// Promise combinators
+Promise.all([fetchUser(1), fetchUser(2)])
+  .then(([u1, u2]) => console.log('Both:', u1.name, u2.name));
+
+Promise.allSettled([fetchUser(1), fetchUser(-1)])
+  .then(results => results.forEach(r => console.log(r.status, r.value || r.reason?.message)));
+
+Promise.race([fetchUser(1), fetchUser(2)])
+  .then(first => console.log('First:', first.name));`,
+      qa:[
+        {q:'What is a Promise?', a:'A Promise is an object representing the eventual completion or failure of an asynchronous operation. It has 3 states: <strong>pending</strong> (initial), <strong>fulfilled</strong> (succeeded with value), <strong>rejected</strong> (failed with reason). Once settled, it cannot change state.'},
+        {q:'What is Promise.all vs Promise.allSettled vs Promise.race?', a:'<code>all</code> — waits for all, fails fast if any rejects. <code>allSettled</code> — waits for all regardless, never rejects, returns status for each. <code>race</code> — resolves/rejects with the FIRST to settle. <code>any</code> — resolves with the first to fulfill, rejects only if all reject.'},
+        {q:'What is the difference between a callback and a Promise?', a:'Callbacks pass results by calling a function, leading to nested "callback hell" for sequential async operations. Promises provide a chainable API with <code>.then/.catch</code>, better error propagation, and easier composition with combinators like <code>Promise.all</code>.'}
+      ],
+      project:`<p class="bt">Build a retry mechanism with Promises.</p>`,
+      projectCode:`function retry(fn, maxAttempts = 3, delay = 500) {
+  return new Promise((resolve, reject) => {
+    let attempts = 0;
+    function attempt() {
+      attempts++;
+      fn()
+        .then(resolve)
+        .catch(err => {
+          console.log('Attempt', attempts, 'failed:', err.message);
+          if (attempts >= maxAttempts) {
+            reject(new Error('All ' + maxAttempts + ' attempts failed'));
+          } else {
+            setTimeout(attempt, delay * attempts);
+          }
+        });
+    }
+    attempt();
+  });
+}
+
+let callCount = 0;
+function unreliable() {
+  return new Promise((resolve, reject) => {
+    callCount++;
+    if (callCount < 3) reject(new Error('Service unavailable'));
+    else resolve('Success on attempt ' + callCount);
+  });
+}
+
+retry(unreliable, 5, 100)
+  .then(result => console.log(result))
+  .catch(err => console.error(err.message));`
+    },
+    { id:'m4t2', title:'Async / Await', icon:'⏳', tag:'m4', tagLabel:'Module 4',
+      content:`<h2 class="sh">Async/Await</h2><p class="bt"><code>async/await</code> is syntactic sugar over Promises, introduced in ES2017. It makes async code read like synchronous code, dramatically improving readability.</p>
+<div class="callout tip"><span class="c-icon">💡</span><div><code>await</code> can only be used inside an <code>async</code> function. Top-level await is supported in ES modules.</div></div>`,
+      code:`// async/await basics
+async function fetchUser(id) {
+  // Simulates API call
+  return new Promise(resolve =>
+    setTimeout(() => resolve({ id, name: 'User ' + id }), 50)
+  );
+}
+
+async function main() {
+  try {
+    // Sequential — waits for each
+    const u1 = await fetchUser(1);
+    const u2 = await fetchUser(2);
+    console.log(u1.name, u2.name);
+
+    // Parallel — much faster!
+    const [u3, u4] = await Promise.all([fetchUser(3), fetchUser(4)]);
+    console.log('Parallel:', u3.name, u4.name);
+
+  } catch (err) {
+    console.error('Error:', err.message);
+  } finally {
+    console.log('Done');
+  }
+}
+main();
+
+// Async in class
+class UserService {
+  async getUser(id) {
+    const user = await fetchUser(id);
+    return { ...user, loaded: true };
+  }
+  async getMany(ids) {
+    return Promise.all(ids.map(id => this.getUser(id)));
+  }
+}
+
+const svc = new UserService();
+svc.getUser(1).then(u => console.log(u));
+svc.getMany([1,2,3]).then(users => console.log(users.length, 'users'));`,
+      qa:[
+        {q:'What does async return?', a:'An <code>async</code> function always returns a Promise, regardless of what you return inside it. If you return a plain value, it\'s wrapped in <code>Promise.resolve(value)</code>. This means you can always <code>.then()</code> an async function\'s result.'},
+        {q:'What is the difference between sequential and parallel await?', a:'Sequential: <code>const a = await f1(); const b = await f2();</code> — f2 starts only after f1 finishes. Parallel: <code>const [a,b] = await Promise.all([f1(), f2()])</code> — both start simultaneously, much faster when operations are independent.'},
+        {q:'How do you handle errors in async/await?', a:'Use <code>try/catch</code> blocks around <code>await</code> calls. For fine-grained control, catch errors per-await: <code>const result = await fn().catch(err => null)</code>. Unhandled async errors emit an <code>unhandledRejection</code> event.'}
+      ],
+      project:`<p class="bt">Build an async data fetcher with caching and timeout.</p>`,
+      projectCode:`class AsyncFetcher {
+  constructor(timeout = 5000) {
+    this.cache = new Map();
+    this.timeout = timeout;
+  }
+
+  withTimeout(promise, ms) {
+    const timer = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Timeout after ' + ms + 'ms')), ms)
+    );
+    return Promise.race([promise, timer]);
+  }
+
+  async fetch(url, useCache = true) {
+    if (useCache && this.cache.has(url)) {
+      console.log('Cache hit:', url);
+      return this.cache.get(url);
+    }
+    // Simulate fetch
+    const data = await this.withTimeout(
+      new Promise(r => setTimeout(() => r({ url, data: 'Response for ' + url }), 100)),
+      this.timeout
+    );
+    if (useCache) this.cache.set(url, data);
+    return data;
+  }
+
+  async fetchAll(urls) {
+    return Promise.allSettled(urls.map(url => this.fetch(url)));
+  }
+}
+
+const fetcher = new AsyncFetcher(2000);
+(async () => {
+  const r1 = await fetcher.fetch('/api/users');
+  console.log(r1);
+  const r2 = await fetcher.fetch('/api/users'); // cache hit
+  console.log(r2);
+})();`
+    },
+    { id:'m4t3', title:'Event Loop (Deep Dive)', icon:'🔄', tag:'m4', tagLabel:'Module 4',
+      content:`<h2 class="sh">How JavaScript Really Works</h2>
+<p class="bt">JavaScript is single-threaded with a non-blocking event loop. The loop processes tasks from different queues in a specific priority order.</p>
+<table class="tbl"><tr><th>Queue</th><th>Priority</th><th>Examples</th></tr>
+<tr><td>Call Stack</td><td>1st (synchronous)</td><td>Current executing code</td></tr>
+<tr><td>Microtask Queue</td><td>2nd (before next task)</td><td>Promise .then, queueMicrotask, MutationObserver</td></tr>
+<tr><td>Macrotask Queue</td><td>3rd</td><td>setTimeout, setInterval, I/O, UI events</td></tr>
+</table>
+<div class="callout info"><span class="c-icon">💡</span><div>All microtasks are processed before the next macrotask. This is why Promise callbacks always run before setTimeout callbacks, even with delay 0.</div></div>`,
+      code:`// Event loop execution order
+console.log('1 — sync');
+
+setTimeout(() => console.log('2 — setTimeout 0'), 0);   // macrotask
+setTimeout(() => console.log('3 — setTimeout 100'), 100); // macrotask
+
+Promise.resolve().then(() => console.log('4 — Promise'));  // microtask
+Promise.resolve().then(() => {                             // microtask
+  console.log('5 — Promise 2');
+  Promise.resolve().then(() => console.log('6 — nested Promise')); // microtask
+});
+
+queueMicrotask(() => console.log('7 — queueMicrotask'));  // microtask
+
+console.log('8 — sync end');
+
+// Output: 1, 8, 4, 5, 7, 6, 2, 3
+// Sync → Microtasks → Macrotasks
+
+// process.nextTick (Node.js only — even higher priority than promises)
+// process.nextTick(() => console.log('nextTick — before promises'));
+
+// Starvation example — too many microtasks can block UI
+// If you add infinite microtasks, macrotasks never run!`,
+      qa:[
+        {q:'What is the Event Loop?', a:'The Event Loop continuously checks: is the call stack empty? If yes, it takes the next task from the queue and pushes it onto the stack. This allows JavaScript to handle async operations without blocking, despite being single-threaded.'},
+        {q:'Why do microtasks run before macrotasks?', a:'The specification requires all microtasks to be processed before the event loop picks the next macrotask. This ensures Promises are resolved as soon as possible after the current task completes. A new microtask added during microtask processing also runs immediately.'},
+        {q:'What is the difference between setTimeout(fn, 0) and Promise.resolve().then(fn)?', a:'Both are async but different queues. <code>setTimeout(fn, 0)</code> schedules a macrotask — runs after the current task AND all microtasks. <code>Promise.resolve().then(fn)</code> schedules a microtask — runs before any macrotask, so it runs first.'}
+      ],
+      project:`<p class="bt">Predict and verify event loop execution order.</p>`,
+      projectCode:`const results = [];
+
+// This exercise lets you verify your understanding
+results.push('A — sync 1');
+
+setTimeout(() => results.push('B — setTimeout 0'), 0);
+
+Promise.resolve()
+  .then(() => {
+    results.push('C — promise 1');
+    return Promise.resolve();
+  })
+  .then(() => results.push('D — promise 2'));
+
+queueMicrotask(() => results.push('E — microtask'));
+
+results.push('F — sync 2');
+
+// Delay to let all async complete
+setTimeout(() => {
+  console.log('Execution order:');
+  results.forEach((r, i) => console.log((i+1) + '.', r));
+  console.log('\nExpected: A, F, C, E, D, B');
+}, 50);`
+    },
+    { id:'m4t4', title:'Fetch API & AJAX', icon:'🌐', tag:'m4', tagLabel:'Module 4',
+      content:`<h2 class="sh">Fetch API</h2><p class="bt">The <code>fetch()</code> API is the modern standard for making HTTP requests in JavaScript, replacing the older XMLHttpRequest (XHR) / AJAX approach.</p>
+<div class="callout warn"><span class="c-icon">⚠️</span><div><code>fetch</code> only rejects on network errors — NOT on HTTP errors like 404 or 500. Always check <code>response.ok</code> manually!</div></div>`,
+      code:`// Basic GET request
+async function getUser(id) {
+  const res = await fetch('https://jsonplaceholder.typicode.com/users/' + id);
+  if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + res.statusText);
+  return res.json();
+}
+
+// POST request
+async function createPost(data) {
+  const res = await fetch('https://jsonplaceholder.typicode.com/posts', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer my-token'
+    },
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) throw new Error('Failed to create post');
+  return res.json();
+}
+
+// Robust fetch wrapper
+async function http(url, options = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const ct = res.headers.get('content-type') || '';
+    return ct.includes('json') ? res.json() : res.text();
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error('Request timed out');
+    throw err;
+  }
+}
+
+// Note: These calls make real HTTP requests
+getUser(1).then(u => console.log('User:', u.name)).catch(e => console.error(e.message));`,
+      qa:[
+        {q:'Why must you check response.ok with fetch?', a:'<code>fetch</code> only rejects the Promise for network errors (no internet, DNS failure). HTTP errors (4xx, 5xx) resolve normally — the Promise fulfills but <code>response.ok</code> is <code>false</code>. Always check <code>if (!response.ok) throw new Error(...)</code>.'},
+        {q:'What is CORS and when do you encounter it?', a:'CORS (Cross-Origin Resource Sharing) is a browser security policy that blocks requests to a different domain unless the server explicitly allows it via headers. You encounter it when fetching from a different origin in the browser. Node.js is not affected by CORS.'},
+        {q:'How do you cancel a fetch request?', a:'Use <code>AbortController</code>: create a controller, pass its <code>signal</code> to fetch, then call <code>controller.abort()</code> to cancel. The fetch Promise rejects with an <code>AbortError</code. Useful for timeouts or when user navigates away.'}
+      ],
+      project:`<p class="bt">Build an API client class with request/response interceptors.</p>`,
+      projectCode:`class APIClient {
+  constructor(baseURL, options = {}) {
+    this.baseURL = baseURL;
+    this.headers = options.headers || {};
+    this.requestInterceptors = [];
+    this.responseInterceptors = [];
+  }
+  use(requestFn, responseFn) {
+    if (requestFn)  this.requestInterceptors.push(requestFn);
+    if (responseFn) this.responseInterceptors.push(responseFn);
+    return this;
+  }
+  async request(path, options = {}) {
+    let config = {
+      url: this.baseURL + path,
+      headers: { ...this.headers, ...options.headers },
+      ...options
+    };
+    for (const fn of this.requestInterceptors) config = await fn(config);
+    // Simulate response (in browser, use actual fetch)
+    let response = { data: { id: 1, path }, status: 200, ok: true };
+    for (const fn of this.responseInterceptors) response = await fn(response);
+    return response;
+  }
+  get(path)        { return this.request(path, { method: 'GET' }); }
+  post(path, body) { return this.request(path, { method: 'POST', body }); }
+}
+
+const client = new APIClient('https://api.example.com');
+client.use(
+  config => { console.log('Request:', config.method || 'GET', config.url); return config; },
+  response => { console.log('Response status:', response.status); return response; }
+);
+
+client.get('/users/1').then(r => console.log('Data:', r.data));`
+    },
+  ]
+},
+{
+  id:'m5', title:'Module 5 — Advanced Concepts', color:'m5', icon:'🚀',
+  topics:[
+    { id:'m5t1', title:'Generators & Iterators', icon:'⚙️', tag:'m5', tagLabel:'Module 5',
+      content:`<h2 class="sh">Iterators & Iterables</h2><p class="bt">An <strong>iterator</strong> is an object with a <code>next()</code> method that returns <code>{value, done}</code>. An <strong>iterable</strong> has a <code>[Symbol.iterator]</code> method returning an iterator. Generators create both automatically.</p>`,
+      code:`// Custom iterator
+function range(start, end, step = 1) {
+  return {
+    [Symbol.iterator]() {
+      let current = start;
+      return {
+        next() {
+          if (current <= end) {
+            const value = current;
+            current += step;
+            return { value, done: false };
+          }
+          return { value: undefined, done: true };
+        }
+      };
+    }
+  };
+}
+
+for (const n of range(1, 10, 2)) process.stdout ? null : console.log(n);
+console.log([...range(1, 5)]); // [1,2,3,4,5]
+
+// Generator function — pauseable with yield
+function* fibonacci() {
+  let [a, b] = [0, 1];
+  while (true) {
+    yield a;
+    [a, b] = [b, a + b];
+  }
+}
+
+const fib = fibonacci();
+for (let i = 0; i < 8; i++) console.log(fib.next().value);
+// 0 1 1 2 3 5 8 13
+
+// Generator with take helper
+function* naturals() {
+  let n = 1;
+  while (true) yield n++;
+}
+
+function take(gen, n) {
+  return [...{ [Symbol.iterator]: () => ({ next: () => {
+    const r = gen.next();
+    return n-- > 0 ? r : { done: true };
+  }})};
+}`,
+      qa:[
+        {q:'What is a generator function?', a:'A generator function (<code>function*</code>) returns a generator object that is both an iterator and an iterable. Execution pauses at each <code>yield</code> and resumes on <code>.next()</code> calls, preserving local state between calls. Generators can produce infinite sequences lazily.'},
+        {q:'What is the difference between an iterator and an iterable?', a:'An <strong>iterator</strong> has a <code>next()</code> method returning <code>{value, done}</code>. An <strong>iterable</strong> has a <code>[Symbol.iterator]</code> method that returns an iterator. Generators produce objects that are both. Arrays, strings, Maps, Sets are all iterables.'},
+        {q:'What are practical uses for generators?', a:'(1) Lazy infinite sequences, (2) Async control flow (async generators), (3) Implementing custom iterables, (4) Coroutines/state machines, (5) Paginating data without loading everything into memory.'}
+      ],
+      project:`<p class="bt">Build a lazy data pipeline using generators.</p>`,
+      projectCode:`function* from(arr) { yield* arr; }
+function* map(iter, fn) { for (const x of iter) yield fn(x); }
+function* filter(iter, fn) { for (const x of iter) if (fn(x)) yield x; }
+function* take(iter, n) { let i = 0; for (const x of iter) { if (i++ >= n) return; yield x; } }
+function toArray(iter) { return [...iter]; }
+
+// Chain lazy operations — nothing evaluated until toArray!
+const result = toArray(
+  take(
+    filter(
+      map(from([1,2,3,4,5,6,7,8,9,10]), x => x * x),
+      x => x % 2 === 0
+    ),
+    3
+  )
+);
+console.log(result);  // [4, 16, 36]`
+    },
+    { id:'m5t2', title:'Debounce, Throttle & Memoize', icon:'⏱️', tag:'m5', tagLabel:'Module 5',
+      content:`<h2 class="sh">Performance Optimization</h2>
+<table class="tbl"><tr><th>Technique</th><th>Use case</th><th>Behavior</th></tr>
+<tr><td>Debounce</td><td>Search input, resize</td><td>Fires after N ms of inactivity</td></tr>
+<tr><td>Throttle</td><td>Scroll, mouse move</td><td>Fires at most once per N ms</td></tr>
+<tr><td>Memoize</td><td>Expensive computation</td><td>Caches results by arguments</td></tr></table>`,
+      code:`// Debounce — fires AFTER delay since last call
+function debounce(fn, delay) {
+  let timer;
+  return function(...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
+// Throttle — fires AT MOST once per interval
+function throttle(fn, limit) {
+  let inThrottle = false;
+  return function(...args) {
+    if (!inThrottle) {
+      fn.apply(this, args);
+      inThrottle = true;
+      setTimeout(() => { inThrottle = false; }, limit);
+    }
+  };
+}
+
+// Memoize — caches results
+function memoize(fn) {
+  const cache = new Map();
+  return function(...args) {
+    const key = JSON.stringify(args);
+    if (cache.has(key)) return cache.get(key);
+    const result = fn.apply(this, args);
+    cache.set(key, result);
+    return result;
+  };
+}
+
+// Test memoize
+const expensiveCalc = memoize((n) => {
+  console.log('Computing for', n);
+  let result = 0;
+  for (let i = 0; i < 1000000; i++) result += i;
+  return result + n;
+});
+
+console.log(expensiveCalc(5));  // Computing...
+console.log(expensiveCalc(5));  // Cache hit!
+console.log(expensiveCalc(10)); // Computing...`,
+      qa:[
+        {q:'When would you use debounce vs throttle?', a:'<strong>Debounce</strong> when you want to wait for the user to stop doing something (search input — wait until they stop typing). <strong>Throttle</strong> when you want regular updates at a controlled rate (scroll position — update every 100ms no matter how fast they scroll).'},
+        {q:'What is memoization?', a:'Memoization caches a function\'s return value based on its arguments. On repeated calls with the same arguments, it returns the cached result instead of recomputing. It trades memory for speed and only works well with pure functions (same input → same output).'},
+        {q:'What are the downsides of memoization?', a:'(1) Memory usage grows with unique arguments, (2) Only correct for pure functions — impure functions with side effects give wrong cached results, (3) JSON.stringify key has limitations with circular references, functions, Dates. Use a WeakMap for object keys.'}
+      ],
+      project:`<p class="bt">Build a debounced search with caching.</p>`,
+      projectCode:`// Simulated search function
+const searchDB = memoize(async (query) => {
+  await new Promise(r => setTimeout(r, 200)); // simulate API
+  const items = ['JavaScript', 'Java', 'Python', 'TypeScript', 'Ruby', 'Go'];
+  return items.filter(i => i.toLowerCase().includes(query.toLowerCase()));
+});
+
+function memoize(fn) {
+  const cache = new Map();
+  return async function(...args) {
+    const key = JSON.stringify(args);
+    if (cache.has(key)) { console.log('Cache hit!'); return cache.get(key); }
+    const result = await fn.apply(this, args);
+    cache.set(key, result);
+    return result;
+  };
+}
+
+function debounce(fn, delay) {
+  let timer;
+  return (...args) => new Promise(resolve => {
+    clearTimeout(timer);
+    timer = setTimeout(() => resolve(fn(...args)), delay);
+  });
+}
+
+const search = debounce(async (q) => {
+  console.log('Searching:', q);
+  return searchDB(q);
+}, 300);
+
+// Simulate rapid typing
+search('Ja');
+search('Jav');
+search('Java').then(r => console.log('Results:', r));  // only this fires
+setTimeout(() => search('Java').then(r => console.log('Cached:', r)), 500);`
+    },
+    { id:'m5t3', title:'Proxy & Reflect', icon:'🪄', tag:'m5', tagLabel:'Module 5',
+      content:`<h2 class="sh">Meta-programming with Proxy</h2><p class="bt"><code>Proxy</code> lets you intercept and customise operations on objects (get, set, delete, etc.). <code>Reflect</code> provides methods for interceptable JavaScript operations — both are used for meta-programming.</p>`,
+      code:`// Basic Proxy
+const handler = {
+  get(target, prop) {
+    console.log('Getting:', prop);
+    return prop in target ? target[prop] : 'Property not found';
+  },
+  set(target, prop, value) {
+    if (typeof value !== 'number') throw new TypeError(prop + ' must be a number');
+    console.log('Setting:', prop, '=', value);
+    target[prop] = value;
+    return true; // must return true for set
+  },
+  deleteProperty(target, prop) {
+    console.log('Deleting:', prop);
+    return Reflect.deleteProperty(target, prop);
+  }
+};
+
+const obj = new Proxy({ age: 25 }, handler);
+console.log(obj.age);         // Getting: age → 25
+console.log(obj.name);        // Getting: name → 'Property not found'
+obj.age = 30;                  // Setting: age = 30
+// obj.age = 'abc';            // ❌ TypeError
+
+// Validation proxy
+function createValidated(target, validators) {
+  return new Proxy(target, {
+    set(obj, prop, value) {
+      if (validators[prop]) validators[prop](value);
+      obj[prop] = value;
+      return true;
+    }
+  });
+}
+
+const user = createValidated({}, {
+  age: v => { if (v < 0 || v > 150) throw new RangeError('Age must be 0-150'); },
+  name: v => { if (typeof v !== 'string') throw new TypeError('Name must be string'); }
+});
+user.name = 'Alice'; user.age = 30;
+console.log(user);`,
+      qa:[
+        {q:'What is a Proxy?', a:'A Proxy wraps an object and lets you intercept fundamental operations: reading properties (get), writing (set), deleting (deleteProperty), checking existence (has), calling functions (apply), constructing (construct), and more. Used for validation, logging, reactive state, and virtual properties.'},
+        {q:'What is Reflect?', a:'Reflect is a built-in object with static methods for all interceptable operations. It mirrors Proxy traps (Reflect.get, Reflect.set, etc.). Used inside Proxy traps to perform the default operation: <code>return Reflect.get(target, prop, receiver)</code> instead of <code>return target[prop]</code>.'},
+        {q:'What are real-world uses for Proxy?', a:'(1) Vue 3\'s reactivity system, (2) MobX state management, (3) Input validation on objects, (4) API mocking, (5) Logging/debugging property access, (6) Lazy loading/virtualisation, (7) Negative array indices.'}
+      ],
+      project:`<p class="bt">Build a reactive state manager using Proxy.</p>`,
+      projectCode:`function reactive(data, onChange) {
+  const handler = {
+    get(target, prop) {
+      const val = target[prop];
+      if (typeof val === 'object' && val !== null)
+        return reactive(val, onChange); // deep reactive
+      return val;
+    },
+    set(target, prop, value) {
+      const old = target[prop];
+      target[prop] = value;
+      if (old !== value) onChange(prop, old, value);
+      return true;
+    }
+  };
+  return new Proxy(data, handler);
+}
+
+const state = reactive({ user: { name: 'Alice', age: 30 }, count: 0 }, (prop, old, next) => {
+  console.log('Changed: ' + prop + ' | ' + old + ' → ' + next);
+});
+
+state.count++;           // Changed: count | 0 → 1
+state.user.name = 'Bob'; // Changed: name | Alice → Bob
+state.count += 5;        // Changed: count | 1 → 6`
+    },
+  ]
+},
+{
+  id:'m6', title:'Module 6 — Browser & DOM', color:'m6', icon:'🌐',
+  topics:[
+    { id:'m6t1', title:'DOM Manipulation', icon:'🏗️', tag:'m6', tagLabel:'Module 6',
+      content:`<h2 class="sh">DOM API</h2><p class="bt">The <strong>DOM (Document Object Model)</strong> is a tree of objects representing the HTML document. JavaScript can read and modify the DOM to dynamically update the page.</p>`,
+      code:`// Selecting elements
+const el      = document.getElementById('app');
+const btn     = document.querySelector('.btn');          // first match
+const buttons = document.querySelectorAll('button');    // all matches
+
+// Creating and inserting elements
+const div = document.createElement('div');
+div.className = 'card';
+div.textContent = 'Hello DOM!';
+div.setAttribute('data-id', '42');
+div.style.color = 'red';
+
+document.body.appendChild(div);
+
+// Modern insertion methods
+const parent = document.getElementById('container');
+if (parent) {
+  parent.append(div);              // end of children
+  parent.prepend(div);             // start of children
+  parent.insertAdjacentHTML('beforeend', '<p>Added!</p>');
+}
+
+// Modifying elements
+el && (el.innerHTML = '<strong>Updated</strong>');
+el && el.classList.add('active');
+el && el.classList.remove('hidden');
+el && el.classList.toggle('selected');
+el && el.classList.replace('old', 'new');
+
+// Reading / setting attributes
+const id  = el && el.getAttribute('data-id');
+el && el.setAttribute('aria-label', 'Main section');
+
+// Traversal
+const parent2 = el && el.parentElement;
+const kids     = el && [...el.children];
+const next     = el && el.nextElementSibling;
+const prev     = el && el.previousElementSibling;
+
+console.log('DOM API example — run in browser for full effect');`,
+      qa:[
+        {q:'What is the difference between innerHTML and textContent?', a:'<code>innerHTML</code> parses and sets HTML — can introduce XSS vulnerabilities if used with user input. <code>textContent</code> sets plain text safely — any HTML is treated as text. Always use <code>textContent</code> for user-generated content.'},
+        {q:'What is the difference between getElementById and querySelector?', a:'<code>getElementById</code> is faster but only selects by ID. <code>querySelector</code> accepts any CSS selector and selects the first match. <code>querySelectorAll</code> returns a static NodeList of all matches. Use <code>querySelector</code> for flexibility.'},
+        {q:'What is the difference between append and appendChild?', a:'<code>appendChild</code> accepts only Node objects. <code>append</code> accepts both Node objects AND strings (automatically converted to TextNodes), and can append multiple items at once. <code>append</code> is more flexible and modern.'}
+      ],
+      project:`<p class="bt">Build a dynamic list manager (run in browser).</p>`,
+      projectCode:`// This works in browser console or HTML file
+function createListManager(containerId) {
+  // Create container if running as demo
+  let container = document.getElementById(containerId);
+  if (!container) {
+    container = document.createElement('div');
+    container.id = containerId;
+    document.body.appendChild(container);
+  }
+
+  const items = [];
+
+  function render() {
+    container.innerHTML = '';
+    const ul = document.createElement('ul');
+    items.forEach((item, i) => {
+      const li = document.createElement('li');
+      li.textContent = item;
+      const btn = document.createElement('button');
+      btn.textContent = '✕';
+      btn.onclick = () => { items.splice(i, 1); render(); };
+      li.append(' ', btn);
+      ul.append(li);
+    });
+    container.append(ul);
+  }
+
+  return {
+    add: (item) => { items.push(item); render(); },
+    remove: (i) => { items.splice(i, 1); render(); },
+    getItems: () => [...items]
+  };
+}
+
+const list = createListManager('my-list');
+list.add('JavaScript'); list.add('TypeScript'); list.add('React');
+console.log(list.getItems());`
+    },
+    { id:'m6t2', title:'Events & Delegation', icon:'🎯', tag:'m6', tagLabel:'Module 6',
+      content:`<h2 class="sh">Event Model</h2><p class="bt">DOM events go through 3 phases: <strong>capture</strong> (top → target), <strong>target</strong>, and <strong>bubble</strong> (target → top). Understanding this is critical for performance optimisation with event delegation.</p>
+<div class="callout tip"><span class="c-icon">💡</span><div><strong>Event delegation</strong> — add ONE listener to a parent instead of many listeners to children. When a child is clicked, the event bubbles up to the parent. Works perfectly for dynamic lists.</div></div>`,
+      code:`// addEventListener
+const btn = document.querySelector('button') || { addEventListener: () => {} };
+
+btn.addEventListener('click', function(event) {
+  console.log('Clicked!', event.target, event.type);
+  event.stopPropagation(); // stop bubbling
+  event.preventDefault();  // prevent default behavior (links, form submit)
+}, { once: true, passive: true, capture: false });
+
+// Event delegation — one listener for many children
+document.addEventListener('click', function(event) {
+  // Handle list item clicks
+  if (event.target.matches('.list-item')) {
+    console.log('List item clicked:', event.target.textContent);
+  }
+  // Handle delete buttons
+  if (event.target.matches('.delete-btn')) {
+    const item = event.target.closest('.list-item');
+    item && item.remove();
+  }
+});
+
+// Custom events
+const myEvent = new CustomEvent('userLogin', {
+  detail: { userId: 1, name: 'Alice' },
+  bubbles: true,
+  cancelable: true
+});
+document.dispatchEvent(myEvent);
+document.addEventListener('userLogin', e => console.log('Login:', e.detail));
+
+// Keyboard events
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key === 's') { e.preventDefault(); console.log('Ctrl+S'); }
+  if (e.key === 'Escape') console.log('Escape pressed');
+});
+
+console.log('Event listeners registered (run in browser for full demo)');`,
+      qa:[
+        {q:'What is event bubbling?', a:'When an event fires on a child element, it "bubbles" up through all parent elements, triggering their event listeners too. Most events bubble (click, keydown, input). Some don\'t (focus, blur, scroll). Use <code>event.stopPropagation()</code> to stop bubbling.'},
+        {q:'What is event delegation and why is it useful?', a:'Event delegation is attaching a single event listener to a parent to handle events from many children (via bubbling). Benefits: (1) fewer listeners = better memory/performance, (2) works for dynamically added elements — no need to re-attach listeners, (3) simpler code.'},
+        {q:'What is the difference between stopPropagation and preventDefault?', a:'<code>stopPropagation()</code> prevents the event from bubbling/capturing to parent elements. <code>preventDefault()</code> prevents the browser\'s default behavior (link navigation, form submission, right-click menu). They are independent — you can use either or both.'}
+      ],
+      project:`<p class="bt">Build an event bus (pub/sub system) for decoupled communication.</p>`,
+      projectCode:`class EventBus {
+  constructor() { this.listeners = {}; }
+
+  on(event, callback, options = {}) {
+    if (!this.listeners[event]) this.listeners[event] = [];
+    const listener = { callback, once: options.once || false };
+    this.listeners[event].push(listener);
+    return () => this.off(event, callback); // return unsubscribe fn
+  }
+
+  once(event, callback) { return this.on(event, callback, { once: true }); }
+
+  off(event, callback) {
+    if (this.listeners[event])
+      this.listeners[event] = this.listeners[event].filter(l => l.callback !== callback);
+  }
+
+  emit(event, data) {
+    if (!this.listeners[event]) return;
+    this.listeners[event].forEach(listener => listener.callback(data));
+    this.listeners[event] = this.listeners[event].filter(l => !l.once);
+  }
+}
+
+const bus = new EventBus();
+const unsub = bus.on('message', data => console.log('Received:', data));
+bus.once('login', user => console.log('Logged in:', user.name));
+
+bus.emit('message', { text: 'Hello!' });
+bus.emit('login', { name: 'Alice' });
+bus.emit('login', { name: 'Bob' });   // not received — once only
+unsub();
+bus.emit('message', 'after unsubscribe');  // not received`
+    },
+    { id:'m6t3', title:'Storage & Web APIs', icon:'💾', tag:'m6', tagLabel:'Module 6',
+      content:`<h2 class="sh">Storage Options</h2>
+<table class="tbl"><tr><th>Storage</th><th>Capacity</th><th>Expires</th><th>Accessible</th></tr>
+<tr><td>localStorage</td><td>~5-10MB</td><td>Never</td><td>Same origin</td></tr>
+<tr><td>sessionStorage</td><td>~5-10MB</td><td>Tab close</td><td>Same tab</td></tr>
+<tr><td>Cookies</td><td>~4KB</td><td>Configurable</td><td>Server + client</td></tr>
+<tr><td>IndexedDB</td><td>GBs</td><td>Never</td><td>Same origin</td></tr></table>`,
+      code:`// localStorage — persists until cleared
+localStorage.setItem('user', JSON.stringify({ name: 'Alice', age: 30 }));
+const user = JSON.parse(localStorage.getItem('user') || 'null');
+console.log(user);
+localStorage.removeItem('user');
+
+// sessionStorage — cleared when tab closes
+sessionStorage.setItem('session', 'abc123');
+
+// Safe storage wrapper
+const store = {
+  get(key, fallback = null) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  },
+  remove(key) { localStorage.removeItem(key); },
+  clear()     { localStorage.clear(); }
+};
+
+store.set('prefs', { theme: 'dark', lang: 'en' });
+console.log(store.get('prefs'));
+
+// Intersection Observer (lazy loading)
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      console.log('Element visible:', entry.target);
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+// io.observe(document.querySelector('.lazy-image'));
+
+console.log('Storage operations complete');`,
+      qa:[
+        {q:'When should you use localStorage vs sessionStorage vs cookies?', a:'<strong>localStorage</strong>: user preferences, themes, non-sensitive settings that should persist. <strong>sessionStorage</strong>: form state, temporary data for current tab session. <strong>Cookies</strong>: authentication tokens (with HttpOnly, Secure flags), data needed server-side. Never store passwords or sensitive data in any client-side storage.'},
+        {q:'What are the limitations of localStorage?', a:'(1) String-only storage — must JSON.stringify/parse, (2) Synchronous API blocks the main thread, (3) ~5-10MB limit varies by browser, (4) No expiration — must implement manually, (5) Not available in Web Workers, (6) Can be cleared by user. For large data, use IndexedDB.'},
+        {q:'What is the Intersection Observer API?', a:'A performance-efficient way to detect when elements enter/leave the viewport. Much better than scroll event listeners. Use cases: lazy loading images, infinite scroll, animation triggers, ad viewability. It batches observations and runs callbacks asynchronously.'}
+      ],
+      project:`<p class="bt">Build a persistent theme + preferences manager.</p>`,
+      projectCode:`class PreferencesManager {
+  constructor(namespace = 'app') {
+    this.ns = namespace;
+    this.defaults = { theme: 'dark', lang: 'en', fontSize: 16, notifications: true };
+    this.listeners = new Map();
+  }
+  _key(k) { return this.ns + ':' + k; }
+  get(key) {
+    try { return JSON.parse(localStorage.getItem(this._key(key))) ?? this.defaults[key]; }
+    catch { return this.defaults[key]; }
+  }
+  set(key, value) {
+    const old = this.get(key);
+    try { localStorage.setItem(this._key(key), JSON.stringify(value)); }
+    catch (e) { console.error('Storage full'); return; }
+    if (this.listeners.has(key))
+      this.listeners.get(key).forEach(fn => fn(value, old));
+  }
+  getAll() {
+    return Object.keys(this.defaults).reduce((acc, k) => ({ ...acc, [k]: this.get(k) }), {});
+  }
+  onChange(key, fn) {
+    if (!this.listeners.has(key)) this.listeners.set(key, []);
+    this.listeners.get(key).push(fn);
+  }
+  reset() { Object.keys(this.defaults).forEach(k => localStorage.removeItem(this._key(k))); }
+}
+
+const prefs = new PreferencesManager();
+prefs.onChange('theme', (next, prev) => console.log('Theme:', prev, '->', next));
+prefs.set('theme', 'light');
+console.log('All prefs:', prefs.getAll());`
+    },
+  ]
+},
+{
+  id:'m7', title:'Module 7 — Patterns & Best Practices', color:'m7', icon:'🏗️',
+  topics:[
+    { id:'m7t1', title:'Design Patterns', icon:'🎨', tag:'m7', tagLabel:'Module 7',
+      content:`<h2 class="sh">Common JavaScript Patterns</h2><p class="bt">Design patterns are reusable solutions to common programming problems. In JavaScript, the most important ones are Module, Observer, Factory, Singleton, and Strategy.</p>`,
+      code:`// 1. Module Pattern (encapsulation)
+const TodoModule = (() => {
+  let todos = [];
+  let nextId = 1;
+  return {
+    add: (text) => todos.push({ id: nextId++, text, done: false }),
+    toggle: (id) => { const t = todos.find(t => t.id === id); if (t) t.done = !t.done; },
+    remove: (id) => { todos = todos.filter(t => t.id !== id); },
+    getAll: () => [...todos]
+  };
+})();
+
+TodoModule.add('Learn JS'); TodoModule.add('Build projects');
+TodoModule.toggle(1);
+console.log(TodoModule.getAll());
+
+// 2. Observer Pattern
+class Subject {
+  constructor() { this.observers = []; }
+  subscribe(fn) { this.observers.push(fn); return () => this.observers = this.observers.filter(o => o !== fn); }
+  notify(data) { this.observers.forEach(fn => fn(data)); }
+}
+const counter = new Subject();
+const unsub = counter.subscribe(n => console.log('Observer 1:', n));
+counter.subscribe(n => console.log('Observer 2:', n * 2));
+counter.notify(5);  // both fire
+unsub(); counter.notify(10); // only observer 2
+
+// 3. Factory Pattern
+function createAnimal(type, name) {
+  const sounds = { dog: 'Woof', cat: 'Meow', bird: 'Tweet' };
+  return {
+    type, name,
+    speak() { console.log(this.name + ' says ' + (sounds[type] || '...')); }
+  };
+}
+const dog = createAnimal('dog', 'Rex');
+dog.speak();`,
+      qa:[
+        {q:'What is the Singleton pattern?', a:'Singleton ensures only ONE instance of a class exists and provides a global point of access to it. In JavaScript: use a module-level variable, or a static property on the class. Common use: database connection, config manager, logger. Controversial because it creates global state.'},
+        {q:'What is the difference between Factory and Constructor patterns?', a:'Both create objects. A <strong>Factory function</strong> is a regular function returning an object — no <code>new</code>, no prototype chain. A <strong>Constructor function/class</strong> uses <code>new</code> and sets up prototype inheritance. Factories are more flexible and composable; constructors integrate with instanceof checks.'},
+        {q:'What is the Observer/Pub-Sub pattern?', a:'Observer defines a one-to-many dependency — when one object changes state, all dependents are notified automatically. Pub/Sub is a variation where publishers and subscribers don\'t know each other (decoupled via an event bus). Used in state management, event systems, and reactive programming.'}
+      ],
+      project:`<p class="bt">Build a state management system using Observer + Module patterns.</p>`,
+      projectCode:`function createStore(reducer, initialState) {
+  let state = initialState;
+  let listeners = [];
+
+  return {
+    getState: () => state,
+    dispatch(action) {
+      state = reducer(state, action);
+      listeners.forEach(fn => fn(state));
+    },
+    subscribe(fn) {
+      listeners.push(fn);
+      return () => { listeners = listeners.filter(l => l !== fn); };
+    }
+  };
+}
+
+// Reducer — pure function
+function counterReducer(state = { count: 0, history: [] }, action) {
+  switch (action.type) {
+    case 'INCREMENT': return { count: state.count + (action.by || 1), history: [...state.history, 'increment'] };
+    case 'DECREMENT': return { count: state.count - (action.by || 1), history: [...state.history, 'decrement'] };
+    case 'RESET':     return { count: 0, history: [] };
+    default:          return state;
+  }
+}
+
+const store = createStore(counterReducer);
+store.subscribe(s => console.log('State:', s.count));
+
+store.dispatch({ type: 'INCREMENT' });
+store.dispatch({ type: 'INCREMENT', by: 5 });
+store.dispatch({ type: 'DECREMENT' });
+console.log('Final:', store.getState());`
+    },
+    { id:'m7t2', title:'Functional Programming', icon:'λ', tag:'m7', tagLabel:'Module 7',
+      content:`<h2 class="sh">FP Core Principles</h2>
+<div class="proj-grid">
+<div class="proj-step"><div class="proj-num">1</div><p><strong>Pure functions</strong> — same input, same output, no side effects</p></div>
+<div class="proj-step"><div class="proj-num">2</div><p><strong>Immutability</strong> — never mutate data, always create new values</p></div>
+<div class="proj-step"><div class="proj-num">3</div><p><strong>Function composition</strong> — build complex functions from simple ones</p></div>
+<div class="proj-step"><div class="proj-num">4</div><p><strong>Higher-order functions</strong> — functions that take/return functions</p></div>
+</div>`,
+      code:`// Pure functions
+const add = (a, b) => a + b;            // pure ✅
+const double = x => x * 2;             // pure ✅
+
+let total = 0;
+const addToTotal = n => { total += n; }; // impure ❌ (side effect)
+
+// Immutability
+const original = [1, 2, 3];
+const withFour  = [...original, 4];       // new array ✅
+// original.push(4);                       // mutation ❌
+
+// Function composition
+const compose = (...fns) => x => fns.reduceRight((acc, fn) => fn(acc), x);
+const pipe    = (...fns) => x => fns.reduce((acc, fn) => fn(acc), x);
+
+const transform = pipe(
+  x => x * 2,
+  x => x + 1,
+  x => x.toString(),
+  x => 'Result: ' + x
+);
+console.log(transform(5));  // Result: 11
+
+// Currying
+const curry = fn => {
+  const arity = fn.length;
+  return function curried(...args) {
+    if (args.length >= arity) return fn(...args);
+    return (...more) => curried(...args, ...more);
+  };
+};
+
+const curriedAdd = curry((a, b, c) => a + b + c);
+console.log(curriedAdd(1)(2)(3));     // 6
+console.log(curriedAdd(1, 2)(3));     // 6
+const addTen = curriedAdd(10);
+console.log(addTen(5)(2));            // 17`,
+      qa:[
+        {q:'What is currying?', a:'Currying transforms a function with multiple arguments into a sequence of functions each taking one argument: <code>f(a,b,c)</code> becomes <code>f(a)(b)(c)</code>. Enables partial application — fixing some arguments to create specialised functions. Common in Ramda, Lodash/fp.'},
+        {q:'What is function composition?', a:'Combining two or more functions to produce a new function: <code>compose(f, g)(x) = f(g(x))</code>. <code>pipe</code> is left-to-right composition: <code>pipe(g, f)(x) = f(g(x))</code>. Allows building complex transformations from simple, reusable functions.'},
+        {q:'Why is immutability important?', a:'Immutability makes programs predictable — data doesn\'t change unexpectedly. Benefits: (1) easier to debug (no mystery mutations), (2) enables pure functions, (3) makes change detection simple (reference equality), (4) enables time-travel debugging, (5) safe for concurrent code.'}
+      ],
+      project:`<p class="bt">Build a functional data transformation pipeline.</p>`,
+      projectCode:`const pipe = (...fns) => x => fns.reduce((v, f) => f(v), x);
+const curry = fn => function curried(...args) {
+  return args.length >= fn.length ? fn(...args) : (...more) => curried(...args, ...more);
+};
+
+// Curried utility functions
+const filter = curry((fn, arr) => arr.filter(fn));
+const map    = curry((fn, arr) => arr.map(fn));
+const reduce = curry((fn, init, arr) => arr.reduce(fn, init));
+const prop   = curry((key, obj) => obj[key]);
+const gt     = curry((n, x) => x > n);
+
+const users = [
+  { name: 'Alice', age: 28, salary: 90000, dept: 'Eng' },
+  { name: 'Bob',   age: 35, salary: 75000, dept: 'Mkt' },
+  { name: 'Carol', age: 22, salary: 95000, dept: 'Eng' },
+];
+
+const getSeniorEngSalaries = pipe(
+  filter(u => u.dept === 'Eng'),
+  filter(u => u.age > 25),
+  map(prop('salary')),
+  reduce((sum, s) => sum + s, 0)
+);
+
+console.log('Total senior Eng salary:', getSeniorEngSalaries(users));`
+    },
+    { id:'m7t3', title:'Clean Code & SOLID', icon:'✨', tag:'m7', tagLabel:'Module 7',
+      content:`<h2 class="sh">SOLID Principles</h2>
+<table class="tbl"><tr><th>Principle</th><th>Means</th></tr>
+<tr><td>S — Single Responsibility</td><td>One class/function = one reason to change</td></tr>
+<tr><td>O — Open/Closed</td><td>Open for extension, closed for modification</td></tr>
+<tr><td>L — Liskov Substitution</td><td>Subtypes must be usable in place of their base</td></tr>
+<tr><td>I — Interface Segregation</td><td>No code should depend on methods it doesn't use</td></tr>
+<tr><td>D — Dependency Inversion</td><td>Depend on abstractions, not implementations</td></tr></table>`,
+      code:`// ❌ Bad: Single Responsibility Violation
+class UserManager {
+  getUser(id) { /* fetch user */ }
+  saveToDatabase(user) { /* database logic */ }
+  sendEmail(user) { /* email logic */ }
+  formatHTML(user) { /* rendering logic */ }
+}
+
+// ✅ Good: Each class has one responsibility
+class UserRepository { getUser(id) { return { id, name: 'Alice' }; } }
+class EmailService    { send(to, msg) { console.log('Email to', to, ':', msg); } }
+class UserController  {
+  constructor(repo, emailSvc) { this.repo = repo; this.email = emailSvc; }
+  async onLogin(id) {
+    const user = this.repo.getUser(id);
+    this.email.send(user.name, 'Welcome back!');
+    return user;
+  }
+}
+
+const ctrl = new UserController(new UserRepository(), new EmailService());
+ctrl.onLogin(1).then(u => console.log('Logged in:', u.name));
+
+// ✅ Open/Closed: Strategy Pattern
+class DataExporter {
+  constructor(formatter) { this.formatter = formatter; } // inject strategy
+  export(data) { return this.formatter.format(data); }
+}
+const jsonExporter = new DataExporter({ format: d => JSON.stringify(d, null, 2) });
+const csvExporter  = new DataExporter({ format: d => Object.keys(d[0]).join(',') + '\n' + d.map(r => Object.values(r).join(',')).join('\n') });
+
+const data = [{ name: 'Alice', age: 30 }, { name: 'Bob', age: 25 }];
+console.log(jsonExporter.export(data));
+console.log(csvExporter.export(data));`,
+      qa:[
+        {q:'What is the Single Responsibility Principle?', a:'A class or function should have only ONE reason to change — it should do one thing. A class handling user login, database operations, and sending emails has 3 reasons to change. Split it into UserAuthService, UserRepository, and EmailService.'},
+        {q:'What are common clean code practices?', a:'(1) Meaningful names — <code>getUserById</code> not <code>gub</code>, (2) Small functions — do one thing, (3) DRY — Don\'t Repeat Yourself, (4) No magic numbers — use named constants, (5) Return early — avoid deep nesting, (6) Descriptive variables — avoid abbreviations, (7) Comment WHY not WHAT.'},
+        {q:'What is Dependency Injection?', a:'Passing dependencies to a class/function instead of creating them inside. Benefits: testable (can inject mocks), flexible (swap implementations), decoupled. Example: pass a database connection object to a repository rather than creating it inside the repository.'}
+      ],
+      project:`<p class="bt">Refactor a messy function using clean code principles.</p>`,
+      projectCode:`// ❌ Before: messy, hard to understand
+function p(u, t, d) {
+  if (u && u.a && t > 0 && t < 1000) {
+    const x = u.b * t;
+    const y = x - d;
+    if (y > 0) { console.log('ok: ' + y); return y; }
+    else { console.log('bad'); return 0; }
+  }
+  return -1;
+}
+
+// ✅ After: clean, readable, maintainable
+const MAX_QUANTITY   = 1000;
+const MIN_QUANTITY   = 0;
+
+function isValidUser(user) {
+  return user !== null && user !== undefined && user.isActive === true;
+}
+
+function isValidQuantity(quantity) {
+  return quantity > MIN_QUANTITY && quantity < MAX_QUANTITY;
+}
+
+function calculateProfit(user, quantity, discount) {
+  if (!isValidUser(user))     return { success: false, reason: 'Invalid user' };
+  if (!isValidQuantity(quantity)) return { success: false, reason: 'Invalid quantity' };
+
+  const revenue  = user.pricePerUnit * quantity;
+  const profit   = revenue - discount;
+  const hasProfit = profit > 0;
+
+  console.log(hasProfit ? 'Profitable: ' + profit : 'Not profitable');
+  return { success: true, profit: Math.max(0, profit) };
+}
+
+const user = { isActive: true, pricePerUnit: 10 };
+console.log(calculateProfit(user, 50, 100));`
+    },
+  ]
+},
+{
+  id:'m8', title:'Module 8 — Testing & Tooling', color:'m8', icon:'🧪',
+  topics:[
+    { id:'m8t1', title:'Unit Testing with Jest', icon:'🧪', tag:'m8', tagLabel:'Module 8',
+      content:`<h2 class="sh">Testing Fundamentals</h2><p class="bt">Good tests are <strong>fast, independent, repeatable, self-validating, and timely (FIRST)</strong>. Unit tests test individual functions/modules in isolation.</p>
+<div class="callout info"><span class="c-icon">💡</span><div><strong>Test coverage types:</strong> Unit (isolated functions), Integration (multiple units together), E2E (full user flows in browser).</div></div>`,
+      code:`// Jest syntax (npm install --save-dev jest)
+
+// Function to test
+function calculator(a, b, op) {
+  if (typeof a !== 'number' || typeof b !== 'number')
+    throw new TypeError('Must be numbers');
+  if (op === '/' && b === 0) throw new Error('Division by zero');
+  const ops = { '+': a+b, '-': a-b, '*': a*b, '/': a/b, '%': a%b };
+  if (!(op in ops)) throw new Error('Unknown op: ' + op);
+  return ops[op];
+}
+
+// --- calculator.test.js ---
+describe('calculator', () => {
+  // Grouping related tests
+  describe('basic operations', () => {
+    test('adds correctly',       () => expect(calculator(2, 3, '+')).toBe(5));
+    test('subtracts correctly',  () => expect(calculator(5, 3, '-')).toBe(2));
+    test('multiplies correctly', () => expect(calculator(3, 4, '*')).toBe(12));
+    test('divides correctly',    () => expect(calculator(10, 4, '/')).toBe(2.5));
+  });
+
+  describe('error cases', () => {
+    test('throws on div by zero', () =>
+      expect(() => calculator(5, 0, '/')).toThrow('Division by zero'));
+    test('throws on invalid type', () =>
+      expect(() => calculator('5', 3, '+')).toThrow(TypeError));
+    test('throws on unknown op', () =>
+      expect(() => calculator(5, 3, '?')).toThrow('Unknown op'));
+  });
+
+  describe('edge cases', () => {
+    test('handles negative numbers', () => expect(calculator(-5, -3, '+')).toBe(-8));
+    test('handles decimals',         () => expect(calculator(0.1, 0.2, '+')).toBeCloseTo(0.3));
+    test('handles zero',             () => expect(calculator(0, 5, '*')).toBe(0));
+  });
+});
+
+// Mocking
+jest.mock('./api');  // auto-mock
+const mockFetch = jest.fn().mockResolvedValue({ data: { user: 'Alice' } });
+// test async: await expect(myFn()).resolves.toEqual({ user: 'Alice' })`,
+      qa:[
+        {q:'What is the AAA pattern in testing?', a:'Arrange-Act-Assert: (1) <strong>Arrange</strong> — set up the test data and environment, (2) <strong>Act</strong> — call the function being tested, (3) <strong>Assert</strong> — verify the output matches expectations. Keeps tests focused, readable, and easy to debug.'},
+        {q:'What is mocking and when should you use it?', a:'Mocking replaces real dependencies (databases, APIs, timers) with controlled fake versions. Use mocks to: isolate the unit under test, avoid slow/expensive external calls, simulate error conditions, control return values. Over-mocking can make tests brittle — only mock what you need.'},
+        {q:'What is test coverage and what is a good target?', a:'Test coverage measures what percentage of code is executed by tests (statements, branches, functions, lines). 80%+ is commonly aimed for. BUT high coverage doesn\'t mean quality tests — focus on testing important behavior and edge cases, not hitting a number.'}
+      ],
+      project:`<p class="bt">Write a complete test suite for a user validation module.</p>`,
+      projectCode:`// userValidator.js
+function validateUser(user) {
+  const errors = {};
+  if (!user?.name || user.name.trim().length < 2)
+    errors.name = 'Name must be at least 2 characters';
+  if (!user?.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email))
+    errors.email = 'Email must be valid';
+  if (!user?.age || user.age < 18 || user.age > 120)
+    errors.age = 'Age must be between 18 and 120';
+  if (!user?.password || user.password.length < 8)
+    errors.password = 'Password must be at least 8 characters';
+  return { valid: Object.keys(errors).length === 0, errors };
+}
+
+// validateUser.test.js
+describe('validateUser', () => {
+  const validUser = { name: 'Alice', email: 'alice@ex.com', age: 30, password: 'secret12' };
+
+  test('accepts valid user', () => {
+    expect(validateUser(validUser).valid).toBe(true);
+  });
+  test('rejects short name', () => {
+    expect(validateUser({...validUser, name: 'A'}).errors).toHaveProperty('name');
+  });
+  test('rejects invalid email', () => {
+    expect(validateUser({...validUser, email: 'notanemail'}).errors).toHaveProperty('email');
+  });
+  test('rejects underage', () => {
+    expect(validateUser({...validUser, age: 17}).errors).toHaveProperty('age');
+  });
+  test('rejects null user', () => {
+    expect(validateUser(null).valid).toBe(false);
+  });
+});
+
+// Run inline demo
+const { valid, errors } = validateUser({ name: 'A', email: 'bad', age: 16, password: '123' });
+console.log('Valid:', valid);
+console.log('Errors:', errors);`
+    },
+    { id:'m8t2', title:'Debugging Techniques', icon:'🐛', tag:'m8', tagLabel:'Module 8',
+      content:`<h2 class="sh">Effective Debugging</h2><p class="bt">Professional debugging is a systematic skill. Use the right tools and approaches to find bugs faster.</p>
+<div class="callout tip"><span class="c-icon">💡</span><div>The <strong>console</strong> object has many more methods than just <code>console.log</code>. Use <code>console.table</code>, <code>console.group</code>, <code>console.time</code>, <code>console.trace</code>.</div></div>`,
+      code:`// Console arsenal
+console.log('Basic log');
+console.warn('Warning message');
+console.error('Error!');
+console.info('Info');
+
+// Table view for arrays/objects
+const users = [
+  { name: 'Alice', age: 30, role: 'admin' },
+  { name: 'Bob',   age: 25, role: 'user' },
+];
+console.table(users);
+
+// Grouping
+console.group('User Processing');
+users.forEach(u => { console.log('Processing:', u.name); });
+console.groupEnd();
+
+// Timing
+console.time('sort');
+const arr = Array.from({length: 10000}, () => Math.random());
+arr.sort((a, b) => a - b);
+console.timeEnd('sort');  // sort: X ms
+
+// Count calls
+for (let i = 0; i < 5; i++) console.count('loop');  // loop: 1 ... loop: 5
+
+// Stack trace
+function a() { b(); }
+function b() { c(); }
+function c() { console.trace('Where am I?'); }
+a();  // shows full call stack
+
+// Assertion
+console.assert(1 === 1, 'This should not appear');
+console.assert(1 === 2, 'This WILL appear — assertion failed!');
+
+// debugger keyword (pauses in DevTools)
+// function buggyFn(x) { debugger; return x * 2; }`,
+      qa:[
+        {q:'What debugging tools are available in browsers?', a:'Chrome/Firefox DevTools: (1) Breakpoints — pause execution at a line, (2) Watch expressions — monitor variables, (3) Call stack — see how you got here, (4) Step over/into/out of functions, (5) Network tab for requests, (6) Performance profiler, (7) Memory profiler for leak detection.'},
+        {q:'What is rubber duck debugging?', a:'Explaining your code/problem aloud to someone (or an inanimate object like a rubber duck). The act of verbalising forces you to think clearly and often reveals the bug before finishing the explanation. Studies show it\'s surprisingly effective.'},
+        {q:'How do you debug async/Promise issues?', a:'(1) Always handle rejections with <code>.catch()</code> or try/catch, (2) Use <code>async/await</code> for clearer stack traces, (3) Enable "Async stack traces" in DevTools, (4) Add logging at each step, (5) Check for missing <code>await</code> keywords — a very common bug.'}
+      ],
+      project:`<p class="bt">Build a logger with levels, formatting, and performance tracking.</p>`,
+      projectCode:`class Logger {
+  constructor(options = {}) {
+    this.prefix   = options.prefix || '[App]';
+    this.minLevel = options.level || 'debug';
+    this.levels   = { debug: 0, info: 1, warn: 2, error: 3 };
+    this.timers   = new Map();
+    this.counts   = new Map();
+  }
+
+  _shouldLog(level) { return this.levels[level] >= this.levels[this.minLevel]; }
+  _format(level, msg, data) {
+    const ts = new Date().toISOString().substr(11, 12);
+    return { ts, level: level.toUpperCase(), prefix: this.prefix, msg, data };
+  }
+
+  debug(msg, data) { if (this._shouldLog('debug')) { const f = this._format('debug', msg, data); console.log(f.ts, '🔵', f.prefix, f.msg, f.data || ''); } }
+  info(msg, data)  { if (this._shouldLog('info'))  { const f = this._format('info', msg, data);  console.info(f.ts,  'ℹ️', f.prefix, f.msg, f.data || ''); } }
+  warn(msg, data)  { if (this._shouldLog('warn'))  { const f = this._format('warn', msg, data);  console.warn(f.ts,  '⚠️', f.prefix, f.msg, f.data || ''); } }
+  error(msg, data) { if (this._shouldLog('error')) { const f = this._format('error', msg, data); console.error(f.ts, '❌', f.prefix, f.msg, f.data || ''); } }
+
+  time(label) { this.timers.set(label, performance.now()); }
+  timeEnd(label) {
+    const start = this.timers.get(label);
+    if (!start) return;
+    const ms = (performance.now() - start).toFixed(2);
+    this.info('Timer [' + label + ']: ' + ms + 'ms');
+    this.timers.delete(label);
+  }
+}
+
+const log = new Logger({ prefix: '[MyApp]', level: 'debug' });
+log.debug('Starting up', { env: 'development' });
+log.info('Server started', { port: 3000 });
+log.warn('High memory usage', { mb: 450 });
+log.time('operation');
+let sum = 0; for (let i = 0; i < 1000000; i++) sum += i;
+log.timeEnd('operation');`
+    },
+    { id:'m8t3', title:'Build Tools & Ecosystem', icon:'🛠️', tag:'m8', tagLabel:'Module 8',
+      content:`<h2 class="sh">Modern JavaScript Tooling</h2>
+<table class="tbl"><tr><th>Tool</th><th>Purpose</th><th>Key feature</th></tr>
+<tr><td>npm / yarn / pnpm</td><td>Package manager</td><td>Install, manage dependencies</td></tr>
+<tr><td>Babel</td><td>Transpiler</td><td>Modern JS → older JS</td></tr>
+<tr><td>Webpack</td><td>Bundler</td><td>Module bundling, code splitting</td></tr>
+<tr><td>Vite</td><td>Dev server + bundler</td><td>Instant HMR, ESM-first</td></tr>
+<tr><td>ESLint</td><td>Linter</td><td>Find and fix code issues</td></tr>
+<tr><td>Prettier</td><td>Formatter</td><td>Consistent code style</td></tr>
+<tr><td>TypeScript</td><td>Type system</td><td>Static typing for JS</td></tr></table>`,
+      code:`// package.json scripts
+// {
+//   "scripts": {
+//     "dev":   "vite",
+//     "build": "vite build",
+//     "test":  "jest",
+//     "lint":  "eslint src/**/*.js",
+//     "format":"prettier --write src"
+//   }
+// }
+
+// ES Modules (modern)
+// math.js
+export const add = (a, b) => a + b;
+export const multiply = (a, b) => a * b;
+export default function calculate(a, b, op) {
+  return op === '+' ? add(a, b) : multiply(a, b);
+}
+
+// main.js
+// import calculate, { add, multiply } from './math.js';
+// import _ from 'lodash';                    // default import
+// import { debounce } from 'lodash';         // named import
+// import * as math from './math.js';         // namespace import
+
+// Dynamic import (code splitting)
+async function loadHeavyModule() {
+  const { default: Chart } = await import('./chart.js');
+  return new Chart();
+}
+
+// Environment variables (Vite/Webpack)
+// const API_URL = import.meta.env.VITE_API_URL;  // Vite
+// const API_URL = process.env.REACT_APP_API_URL;  // CRA
+
+// .eslintrc.js
+// module.exports = {
+//   env: { browser: true, es2022: true },
+//   extends: ['eslint:recommended'],
+//   rules: { 'no-unused-vars': 'warn', 'no-console': 'off', 'prefer-const': 'error' }
+// };
+
+console.log('Module system example — works in Node.js / Browser with ES modules');
+// Simulate module usage
+const add2 = (a, b) => a + b;
+const mul  = (a, b) => a * b;
+console.log(add2(3, 4));  // 7
+console.log(mul(3, 4));   // 12`,
+      qa:[
+        {q:'What is the difference between Webpack and Vite?', a:'<strong>Webpack</strong> bundles everything at startup — slower dev start, but mature ecosystem. <strong>Vite</strong> uses native ES modules in development — instant startup, HMR (Hot Module Replacement) in milliseconds. For production, Vite uses Rollup. Vite is now preferred for new projects.'},
+        {q:'What does Babel do?', a:'Babel transpiles modern JavaScript (ES2022+) into older JavaScript that runs in older browsers. It also handles JSX for React. With the rise of modern browsers and native ESM support, Babel is less critical now, but still widely used for cross-browser compatibility and framework features.'},
+        {q:'What is the difference between CommonJS and ES Modules?', a:'<strong>CommonJS</strong> (Node.js default): <code>require()</code>/<code>module.exports</code> — synchronous, dynamic, evaluates at runtime. <strong>ES Modules</strong>: <code>import/export</code> — static, asynchronous, tree-shakeable, supports top-level await. Modern Node.js supports both (use .mjs or "type":"module").'}
+      ],
+      project:`<p class="bt">Design a mini module system with dependency tracking.</p>`,
+      projectCode:`// Minimal module system simulation
+const ModuleRegistry = (() => {
+  const modules  = {};
+  const factories = {};
+
+  function define(name, deps, factory) {
+    factories[name] = { deps, factory };
+  }
+
+  function require(name) {
+    if (modules[name]) return modules[name];
+    const { deps, factory } = factories[name] || {};
+    if (!factory) throw new Error('Module not found: ' + name);
+    const resolved = (deps || []).map(require);
+    modules[name] = factory(...resolved);
+    return modules[name];
+  }
+
+  return { define, require };
+})();
+
+// Define modules
+ModuleRegistry.define('utils', [], () => ({
+  capitalize: s => s.charAt(0).toUpperCase() + s.slice(1),
+  sum: (...nums) => nums.reduce((a, b) => a + b, 0)
+}));
+
+ModuleRegistry.define('formatter', ['utils'], (utils) => ({
+  formatUser: user => utils.capitalize(user.name) + ' (age: ' + user.age + ')'
+}));
+
+ModuleRegistry.define('app', ['utils', 'formatter'], (utils, formatter) => ({
+  run() {
+    const users = [{ name: 'alice', age: 30 }, { name: 'bob', age: 25 }];
+    console.log('Total age:', utils.sum(...users.map(u => u.age)));
+    users.forEach(u => console.log(formatter.formatUser(u)));
+  }
+}));
+
+ModuleRegistry.require('app').run();`
+    },
+  ]
+},
+];
+
+// ─────────────────────────────────────────────────────────────
+//  Build sidebar and content
+// ─────────────────────────────────────────────────────────────
+const doneSet = new Set();
+const totalTopics = MODULES.reduce((s, m) => s + m.topics.length, 0);
+let currentTopic = null;
+// Store all code snippets keyed by topic id — avoids putting raw code in HTML attributes
+const codeStore = {};
+
+const sidebar = document.getElementById('sidebar');
+const cp      = document.getElementById('cp');
+
+MODULES.forEach((mod, mi) => {
+  // Sidebar module group
+  const grp = document.createElement('div');
+  grp.className = 'mod-group';
+
+  const hdr = document.createElement('div');
+  hdr.className = 'mod-header' + (mi === 0 ? ' open' : '');
+  hdr.innerHTML = `<span>${mod.icon}</span> <span>${mod.title}</span> <span class="mod-arrow">▼</span>`;
+  hdr.onclick = () => {
+    hdr.classList.toggle('open');
+    tlist.classList.toggle('open');
+  };
+  grp.appendChild(hdr);
+
+  const tlist = document.createElement('div');
+  tlist.className = 'mod-topics' + (mi === 0 ? ' open' : '');
+  grp.appendChild(tlist);
+  sidebar.appendChild(grp);
+
+  mod.topics.forEach((topic, ti) => {
+    // Sidebar nav item
+    const nav = document.createElement('div');
+    nav.className = 'nav-item' + (mi === 0 && ti === 0 ? ' active' : '');
+    nav.id = 'nav-' + topic.id;
+    nav.innerHTML = `<span class="nav-label">${topic.icon} ${topic.title}</span><span class="nav-status">○</span>`;
+    nav.onclick = () => showTopic(topic.id);
+    tlist.appendChild(nav);
+
+    // Store code in codeStore — safe reference from onclick without raw code in HTML attributes
+    const codeKey    = topic.id + '_code';
+    const projectKey = topic.id + '_proj';
+    codeStore[codeKey]    = topic.code;
+    codeStore[projectKey] = topic.projectCode;
+
+    // Content page
+    const page = document.createElement('div');
+    page.className = 'topic-page' + (mi === 0 && ti === 0 ? ' active' : '');
+    page.id = 'page-' + topic.id;
+
+    // Get all topic ids for prev/next
+    const allTopics = MODULES.flatMap(m => m.topics.map(t => t.id));
+    const idx       = allTopics.indexOf(topic.id);
+    const prevId    = idx > 0 ? allTopics[idx - 1] : null;
+    const nextId    = idx < allTopics.length - 1 ? allTopics[idx + 1] : null;
+
+    page.innerHTML = `
+      <div class="hero">
+        <div class="hero-icon">${topic.icon}</div>
+        <div>
+          <div class="module-tag ${mod.color}">${mod.title}</div>
+          <h1>${topic.title}</h1>
+        </div>
+      </div>
+
+      ${topic.content}
+
+      <h2 class="sh">Code Example</h2>
+      <div class="cb">
+        <div class="cb-head">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="cb-label">${topic.title.toLowerCase().replace(/[^a-z]/g,'-')}.js</span>
+          <button class="try-btn" onclick="loadFromStore('${codeKey}')">▶ Run in Playground</button>
+        </div>
+        <pre>${colorize(esc(topic.code))}</pre>
+      </div>
+
+      <h2 class="sh">Interview Questions</h2>
+      ${topic.qa.map((q, i) => `
+        <div class="qa" onclick="this.classList.toggle('open')">
+          <div class="qa-q">Q${i+1}: ${q.q} <span class="qa-arr">▼</span></div>
+          <div class="qa-a">${q.a}</div>
+        </div>
+      `).join('')}
+
+      <h2 class="sh">Mini Project</h2>
+      ${topic.project}
+      <div class="cb">
+        <div class="cb-head">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="cb-label">project.js</span>
+          <button class="try-btn" onclick="loadFromStore('${projectKey}')">▶ Run Project</button>
+        </div>
+        <pre>${colorize(esc(topic.projectCode))}</pre>
+      </div>
+
+      <div class="nav-btns">
+        ${prevId ? `<button class="btn-prev" onclick="showTopic('${prevId}')">← Previous</button>` : '<span></span>'}
+        <button class="btn-done" onclick="markDone('${topic.id}')">✓ Mark Done</button>
+        ${nextId ? `<button class="btn-next" onclick="showTopic('${nextId}')">Next →</button>` : `<button class="btn-next btn-complete">🎉 Course Complete!</button>`}
+      </div>
+    `;
+    cp.appendChild(page);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────
+//  Navigation
+// ─────────────────────────────────────────────────────────────
+function showTopic(id) {
+  if (currentTopic === id) return;
+  currentTopic = id;
+
+  document.querySelectorAll('.topic-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const page = document.getElementById('page-' + id);
+  const nav  = document.getElementById('nav-' + id);
+  if (page) { page.classList.add('active'); cp.scrollTop = 0; }
+  if (nav) {
+    nav.classList.add('active');
+    // Open parent module
+    const modGroup = nav.closest('.mod-group');
+    if (modGroup) {
+      modGroup.querySelector('.mod-header').classList.add('open');
+      modGroup.querySelector('.mod-topics').classList.add('open');
+    }
+    nav.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+//  Progress persistence  (localStorage)
+// ─────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'jslearn_progress_v1';
+
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet])); } catch(e) {}
+}
+
+function setNavDone(id) {
+  const nav = document.getElementById('nav-' + id);
+  if (!nav) return;
+  nav.classList.add('done');
+  const badge = nav.querySelector('.nav-status');
+  if (badge) { badge.textContent = '✓'; badge.title = 'Completed'; }
+}
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    saved.forEach(id => { doneSet.add(id); setNavDone(id); });
+    updateProgressBar();
+  } catch(e) {}
+}
+
+function updateProgressBar() {
+  const pct = Math.round(doneSet.size / totalTopics * 100);
+  document.getElementById('pfill').style.width = pct + '%';
+  document.getElementById('pnum').textContent = doneSet.size + ' / ' + totalTopics;
+}
+
+function markDone(id) {
+  if (doneSet.has(id)) return;
+  doneSet.add(id);
+  setNavDone(id);
+  updateProgressBar();
+  saveProgress();
+  showToast('✓ Topic saved to progress!');
+}
+
+function resetProgress() {
+  if (!confirm('Reset all progress? This cannot be undone.')) return;
+  doneSet.clear();
+  document.querySelectorAll('.nav-item.done').forEach(n => {
+    n.classList.remove('done');
+    const badge = n.querySelector('.nav-status');
+    if (badge) { badge.textContent = '○'; badge.title = ''; }
+  });
+  updateProgressBar();
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  showToast('Progress reset.');
+}
+
+function showToast(msg) {
+  let toast = document.getElementById('toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast';
+    toast.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e3a2a;border:1px solid #34d399;color:#34d399;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;font-family:DM Sans,sans-serif;opacity:0;transition:all .25s;z-index:9999;pointer-events:none;';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  toast.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(-50%) translateY(20px)';
+  }, 2000);
+}
+
+// ─────────────────────────────────────────────────────────────
+//  Syntax Highlight  (always call colorize AFTER esc)
+// ─────────────────────────────────────────────────────────────
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function escRaw(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function colorize(code) {
+  // Tokenize: protect strings and comments first, then highlight keywords/numbers
+  const tokens = [];
+  const PLACEHOLDER = (i) => '\x00' + i + '\x00';
+
+  // Step 1: extract comments and strings into token table, leave placeholder
+  let s = code.replace(
+    /(\/\/[^\n]*)|(\/\*[\s\S]*?\*\/)|(`[^`]*`|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g,
+    (match, lineComment, blockComment) => {
+      const idx = tokens.length;
+      const cls = (lineComment || blockComment) ? 'cmt' : 'str';
+      tokens.push('<span class="' + cls + '">' + match + '</span>');
+      return PLACEHOLDER(idx);
+    }
+  );
+
+  // Step 2: highlight keywords (safe — strings/comments replaced with placeholders)
+  s = s.replace(
+    /\b(const|let|var|function|return|class|extends|super|new|this|if|else|for|while|do|switch|case|break|continue|default|throw|try|catch|finally|import|export|from|async|await|yield|typeof|instanceof|in|of|null|undefined|true|false|static|get|set)\b/g,
+    '<span class="kw">$1</span>'
+  );
+
+  // Step 3: highlight numbers — skip digits that are part of a placeholder (\x00N\x00)
+  s = s.replace(/(?<!\x00)\b(\d+\.?\d*n?)\b(?!\x00)/g, '<span class="num">$1</span>');
+
+  // Step 4: restore tokens
+  s = s.replace(/\x00(\d+)\x00/g, (_, i) => tokens[+i]);
+
+  return s;
+}
+
+// ─────────────────────────────────────────────────────────────
+//  Playground
+// ─────────────────────────────────────────────────────────────
+const editor = document.getElementById('editor');
+const output = document.getElementById('output');
+
+function loadFromStore(key) {
+  const code = codeStore[key];
+  if (!code) return;
+  editor.value = code;
+  editor.focus();
+}
+
+function loadCode(code) {
+  editor.value = code;
+  editor.focus();
+}
+
+function ins(code) { editor.value = code; editor.focus(); }
+
+function clrOut() {
+  output.innerHTML = '<span class="empty-out">// Output appears here...</span>';
+  document.getElementById('odot').className = 'out-dot';
+  document.getElementById('rtime').textContent = '';
+}
+
+function fmtVal(v) {
+  if (v === null) return 'null';
+  if (v === undefined) return 'undefined';
+  if (typeof v === 'string') return '"' + v + '"';
+  if (typeof v === 'function') return v.toString().split('\n')[0] + '...}';
+  if (v instanceof Error) return v.name + ': ' + v.message;
+  if (Array.isArray(v)) return '[' + v.map(fmtVal).join(', ') + ']';
+  if (typeof v === 'object') {
+    try {
+      const entries = Object.entries(v).slice(0, 8).map(([k, val]) => k + ': ' + fmtVal(val));
+      return '{ ' + entries.join(', ') + (Object.keys(v).length > 8 ? ', ...' : '') + ' }';
+    } catch { return '[object]'; }
+  }
+  return String(v);
+}
+
+function runCode() {
+  const code = editor.value.trim();
+  if (!code) return;
+  clrOut();
+  const lines = [];
+  const dot = document.getElementById('odot');
+  dot.className = 'out-dot';
+
+  const con = {
+    log:   (...a) => lines.push({ t:'log',   v: a.map(fmtVal).join(' ') }),
+    error: (...a) => lines.push({ t:'error', v: a.map(fmtVal).join(' ') }),
+    warn:  (...a) => lines.push({ t:'warn',  v: a.map(fmtVal).join(' ') }),
+    info:  (...a) => lines.push({ t:'info',  v: a.map(fmtVal).join(' ') }),
+    table: (d)    => lines.push({ t:'info',  v: '(table) ' + fmtVal(d) }),
+    group: (l)    => lines.push({ t:'info',  v: '▼ ' + l }),
+    groupEnd: ()  => {},
+    time:    (l)  => lines.push({ t:'log',   v: 'timer [' + l + '] started' }),
+    timeEnd: (l)  => lines.push({ t:'log',   v: 'timer [' + l + '] ended' }),
+    count:   (l)  => lines.push({ t:'log',   v: 'count: ' + l }),
+    trace:   (...a) => lines.push({ t:'info', v: 'trace: ' + a.join(' ') }),
+    assert:  (c, m) => { if (!c) lines.push({ t:'error', v: 'Assertion failed: ' + m }); }
+  };
+
+  const t0 = performance.now();
+  try {
+    const fn = new Function('console', 'process', code);
+    const result = fn(con, { stdout: null });
+    if (result !== undefined) lines.push({ t:'result', v: '→ ' + fmtVal(result) });
+  } catch (e) {
+    lines.push({ t:'error', v: '❌ ' + e.toString() });
+    dot.className = 'out-dot err';
+  }
+  const ms = (performance.now() - t0).toFixed(2);
+  document.getElementById('rtime').textContent = ms + 'ms';
+
+  if (!lines.length) { output.innerHTML = '<span class="empty-out">// No output</span>'; return; }
+  output.innerHTML = lines.map(({ t, v }, i) =>
+    `<div class="ol ${t}"><span class="op">${String(i+1).padStart(2,'0')}</span><span class="ov">${escRaw(v)}</span></div>`
+  ).join('');
+}
+
+editor.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCode(); }
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = editor.selectionStart;
+    editor.value = editor.value.slice(0, s) + '  ' + editor.value.slice(e.selectionEnd || s);
+    editor.selectionStart = editor.selectionEnd = s + 2;
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+//  Resize handle
+// ─────────────────────────────────────────────────────────────
+const rh = document.getElementById('rh');
+const pg = document.getElementById('playground');
+let drag = false, sx, sw;
+rh.addEventListener('mousedown', e => { drag = true; sx = e.clientX; sw = pg.offsetWidth; rh.classList.add('drag'); document.body.style.userSelect = 'none'; });
+document.addEventListener('mousemove', e => { if (!drag) return; pg.style.width = Math.min(650, Math.max(280, sw + sx - e.clientX)) + 'px'; });
+document.addEventListener('mouseup', () => { drag = false; rh.classList.remove('drag'); document.body.style.userSelect = ''; });
+
+// Init — restore saved progress then show first topic
+loadProgress();
+showTopic('m1t1');
+</script>
+</body>
+</html>
